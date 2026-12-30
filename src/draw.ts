@@ -1,4 +1,4 @@
-import { add, bounds, closestOnSegment, dist, inPolygon, lerp, mul, rect, sub, unit, type Pt } from './geometry.ts';
+import { add, bounds, closestOnSegment, dist, inPolygon, lerp, mul, rect, sub, unit, type Pt, subtract } from './geometry.ts';
 import { planPoints, type FloorPlan, type Transition } from './plan.ts';
 import type { LinkedBuilding } from './stairs.ts';
 
@@ -9,9 +9,9 @@ const LINES: Record<FloorPlan['lines'][number]['kind'], string> = {
 	outer_wall: '1102', inner_wall: '1103', partition: '1105', curtain: '1106',
 	passable_railing: '516', uncrossable_railing: '518', step: '1201', stage_edge: '1202',
 };
-/** Closed rooms are grey blocks; courtyards and voids stay empty. */
-const ROOMS: Partial<Record<FloorPlan['rooms'][number]['access'], string>> = {
-	runnable: '1203', obstacles: '1407', dense_obstacles: '1408', forbidden: '520', out_of_bounds: '1222', closed: '521', outdoor: '1203',
+/** Closed rooms are grey blocks. Voids are pink, because white means runnable. */
+const ROOMS: Record<FloorPlan['rooms'][number]['access'], string> = {
+	runnable: '1203', obstacles: '1407', dense_obstacles: '1408', forbidden: '520', out_of_bounds: '1222', open_air: '1222', closed: '521', outdoor: '1203',
 };
 const BOXES: Partial<Record<FloorPlan['objects'][number]['kind'], string>> = { table: '1401.100', cupboard: '1402.1', couch: '1403.1' };
 const POINTS: Partial<Record<FloorPlan['objects'][number]['kind'], string>> = {
@@ -154,57 +154,75 @@ export function trimToWalls(t: Transition, plan: FloorPlan): Transition {
 	return { ...t, center: add(t.center, shift), length: far + near, width: left + right };
 }
 
-/** Puts the letter beside the staircase, preferably outside the building or on a closed room, off walls and furniture. */
-function placeLetter(t: Transition, plan: FloorPlan, taken: Pt[]): Pt {
-	const box = 1.1, spiral = t.kind === 'spiral_stairs';
-	const shafts = plan.transitions.map(o => rect(o.center, o.length, o.width, o.direction));
-	const furniture = [...plan.shapes.map(o => o.polygon), ...plan.objects.map(o => rect(o.center, o.length + 0.4, o.width + 0.4, o.direction))];
-	const runnable = plan.rooms.filter(r => r.access !== 'closed' && r.access !== 'open_air').map(r => r.polygon);
-	const walls = plan.lines.flatMap(l => l.points.slice(l.closed ? 0 : 1).map((p, i) => [l.points.at(l.closed ? i - 1 : i)!, p] as [Pt, Pt]));
-	const b = bounds(rect(t.center, spiral ? 2 : t.length, spiral ? 2 : t.width, t.direction));
-	let best = { cost: Infinity, p: t.center };
-	for (let k = 0; k < 4; k++) for (let angle = 0; angle < 360; angle += 15) {
-		// Walk along a rectangle around the shaft.
-		const reach: Pt = [(b.maxX - b.minX) / 2 + box + 0.3 + k * 0.7, (b.maxY - b.minY) / 2 + box + 0.3 + k * 0.7];
-		const u = unit(angle), scale = Math.min(reach[0] / Math.abs(u[0]), reach[1] / Math.abs(u[1]));
-		const p = add([(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2], mul(u, scale));
-		const own = dist(p, t.center);
-		// Straight above, below or beside looks best, and it must not seem to belong to another staircase.
-		let cost = k * 3 + (angle % 90 ? 0.2 : 0) + (taken.some(o => dist(o, p) < 2.5) ? 100 : 0)
-			+ (plan.transitions.some(o => o !== t && dist(o.center, p) < own * 1.5) ? 10 : 0);
-		for (let x = -box; x <= box; x += box / 2) for (let y = -box; y <= box; y += box / 2) {
-			const q = add(p, [x, y]);
-			if (shafts.some(s => inPolygon(q, s))) cost += 5;
-			if (walls.some(([v, w]) => closestOnSegment(q, v, w).d < 0.35)) cost += 2;
-			if (furniture.some(f => inPolygon(q, f))) cost += 1.5;
-			if (runnable.some(r => inPolygon(q, r))) cost += 0.4;
+export interface Letter { text: string; at: Pt }
+
+/**
+ * Puts each letter beside its staircase, at the same spot on every floor: preferably outside the building or on a closed
+ * room, off walls and furniture. The floors must already lie on top of each other.
+ */
+export function placeLetters(plans: FloorPlan[], letters: Map<string, string>): Map<string, Letter> {
+	const box = 1.1;
+	const floors = plans.map(plan => ({
+		plan,
+		shafts: plan.transitions.map(o => rect(o.center, o.length, o.width, o.direction)),
+		furniture: [...plan.shapes.map(o => o.polygon), ...plan.objects.map(o => rect(o.center, o.length + 0.4, o.width + 0.4, o.direction))],
+		runnable: plan.rooms.filter(r => r.access !== 'closed' && r.access !== 'open_air').map(r => r.polygon),
+		walls: plan.lines.flatMap(l => l.points.slice(l.closed ? 0 : 1).map((p, i) => [l.points.at(l.closed ? i - 1 : i)!, p] as [Pt, Pt])),
+	}));
+	const placed = new Map<string, Letter>();
+	for (const [shaft, text] of letters) {
+		const on = floors.flatMap(f => f.plan.transitions.filter(t => t.shaft === shaft).map(t => ({ ...f, t })));
+		if (!on.length) continue;
+		const b = bounds(on.flatMap(({ t }) => (t.kind === 'spiral_stairs' ? rect(t.center, 2, 2, 0) : rect(t.center, t.length, t.width, t.direction))));
+		const middle: Pt = [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2];
+		let best = { cost: Infinity, at: middle };
+		for (let k = 0; k < 4; k++) for (let angle = 0; angle < 360; angle += 15) {
+			// Walk along a rectangle around the shaft.
+			const reach: Pt = [(b.maxX - b.minX) / 2 + box + 0.3 + k * 0.7, (b.maxY - b.minY) / 2 + box + 0.3 + k * 0.7];
+			const u = unit(angle), scale = Math.min(reach[0] / Math.abs(u[0]), reach[1] / Math.abs(u[1]));
+			const p = add(middle, mul(u, scale)), own = dist(p, middle);
+			let cost = [...placed.values()].some(o => dist(o.at, p) < 2.5) ? 1000 : 0;
+			for (const { plan, shafts, walls, furniture, runnable } of on) {
+				// Straight above, below or beside looks best, and it must not seem to belong to another staircase.
+				cost += k * 3 + (angle % 90 ? 0.2 : 0) + (plan.transitions.some(o => o.shaft !== shaft && dist(o.center, p) < own * 1.5) ? 10 : 0);
+				for (let x = -box; x <= box; x += box / 2) for (let y = -box; y <= box; y += box / 2) {
+					const q = add(p, [x, y]);
+					if (shafts.some(s => inPolygon(q, s))) cost += 5;
+					if (walls.some(([v, w]) => closestOnSegment(q, v, w).d < 0.35)) cost += 2;
+					if (furniture.some(f => inPolygon(q, f))) cost += 1.5;
+					if (runnable.some(r => inPolygon(q, r))) cost += 0.4;
+				}
+			}
+			if (cost < best.cost) best = { cost, at: p };
 		}
-		if (cost < best.cost) best = { cost, p };
+		placed.set(shaft, { text, at: best.at });
 	}
-	return best.p;
+	return placed;
 }
 
-export function drawFloor(plan: FloorPlan, letters: Map<string, string> = new Map()): MapObject[] {
-	const placed: MapObject[] = [];
-	for (const t of plan.transitions) {
-		const letter = letters.get(t.shaft);
-		if (letter) placed.push({ code: '1221', pts: [placeLetter(t, plan, placed.map(o => o.pts[0]))], text: letter });
-	}
+export function drawFloor(plan: FloorPlan, letters: Map<string, Letter> = new Map()): MapObject[] {
+	const shafts = [...plan.transitions, ...plan.internalStairs].map(t => rect(t.center, t.length, t.width, t.direction));
 	return [
-		...plan.rooms.flatMap(r => (ROOMS[r.access] ? [{ code: ROOMS[r.access]!, pts: r.polygon, closed: true }] : [])),
+		...plan.rooms.flatMap(r => {
+			// Mapper paints pink over stairs.
+			const pieces = ROOMS[r.access] === '1222' ? shafts.reduce((all, s) => all.flatMap(p => subtract(p, s)), [r.polygon]) : [r.polygon];
+			return pieces.map(pts => ({ code: ROOMS[r.access], pts, closed: true }));
+		}),
 		...plan.rooms.filter(r => r.access === 'outdoor').map(r => ({ code: '1204', pts: r.polygon, closed: true })),
 		...plan.internalStairs.map(s => ({ code: '1205', pts: rect(s.center, s.length, s.width, s.direction), closed: true, rotation: s.direction + 90 })),
 		...plan.shapes.map(s => ({ code: BOXES[s.kind]!, pts: s.polygon, closed: true })),
 		...plan.objects.map((o): MapObject => {
 			const code = BOXES[o.kind];
 			if (code) return { code, pts: rect(o.center, o.length, o.width, o.direction), closed: true };
+			// The two round tables of the set are 0.75 and 1.45 m wide.
+			if (o.kind === 'round_table') return { code: Math.max(o.length, o.width) > 1.1 ? '1401.111' : '1401.110', pts: [o.center] };
 			// Unrotated, the toilet and sink symbols face down the page.
 			const turn = o.kind === 'toilet' || o.kind === 'sink' ? 90 : 0;
 			return { code: o.kind === 'round_pillar' && Math.max(o.length, o.width) > 0.7 ? '1108' : POINTS[o.kind]!, pts: [o.center], rotation: o.direction + turn };
 		}),
 		...plan.transitions.flatMap(t => drawTransition(t.kind === 'spiral_stairs' ? t : trimToWalls(t, plan))),
 		...drawWalls(plan),
-		...placed,
+		...[...letters].filter(([shaft]) => plan.transitions.some(t => t.shaft === shaft)).map(([, l]) => ({ code: '1221', pts: [l.at], text: l.text })),
 	];
 }
 
@@ -218,6 +236,7 @@ const PAPER = Math.SQRT2;
  */
 export function layOut({ floors, letters }: LinkedBuilding): Part[] {
 	const b = bounds(floors.flatMap(f => planPoints(f.plan)));
+	const placed = placeLetters(floors.map(f => f.plan), letters);
 	const digits = Math.max(...floors.map(f => String(f.level).length));
 	const cell: Pt = [b.maxX - b.minX + 12 + digits * 5, Math.max(b.maxY - b.minY, 7) + 10];
 	const sheet = (columns: number) => {
@@ -229,7 +248,7 @@ export function layOut({ floors, letters }: LinkedBuilding): Part[] {
 	const parts = floors.map((f, i): Part => {
 		// Lower left corner of the cell; the whole grid is centred on the map origin.
 		const corner: Pt = [((i % columns) - columns / 2) * cell[0], (Math.floor(i / columns) - rows / 2) * cell[1]];
-		const objects = drawFloor(f.plan, letters);
+		const objects = drawFloor(f.plan, placed);
 		objects.push({ code: '1782', pts: [[b.maxX + 5, b.minY]], text: String(f.level) });
 		return { name: f.name, objects: objects.map(o => ({ ...o, pts: o.pts.map(p => add(p, [corner[0] + 5 - b.minX, corner[1] + 5 - b.minY])) })) };
 	});

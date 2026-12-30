@@ -48,3 +48,32 @@ export function bounds(pts: Pt[]) {
 	const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
 	return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) };
 }
+
+/** The part of a polygon to the left (or right) of the line a-b. Concave polygons may get edges on top of each other. */
+function clip(poly: Pt[], a: Pt, b: Pt, left: boolean): Pt[] {
+	const side = (p: Pt) => ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) * (left ? 1 : -1);
+	return poly.flatMap((p, i) => {
+		const q = poly[(i + 1) % poly.length], sp = side(p), sq = side(q);
+		const out: Pt[] = sp >= 0 ? [p] : [];
+		if (sp * sq < 0) out.push([p[0] + (q[0] - p[0]) * sp / (sp - sq), p[1] + (q[1] - p[1]) * sp / (sp - sq)]);
+		return out;
+	});
+}
+
+/** Cuts a convex hole out of a polygon. The rest comes in pieces that overlap by 20 cm, so that no seams show. */
+export function subtract(poly: Pt[], hole: Pt[]): Pt[][] {
+	const pieces: Pt[][] = [];
+	const [m, n] = [0, 1].map(k => hole.reduce((sum, p) => sum + p[k], 0) / hole.length);
+	const [p, q] = hole;
+	const inside = (q[0] - p[0]) * (n - p[1]) - (q[1] - p[1]) * (m - p[0]) > 0;
+	let rest = poly;
+	for (let i = 0; i < hole.length && rest.length > 2; i++) {
+		const a = hole[i], b = hole[(i + 1) % hole.length];
+		pieces.push(clip(rest, a, b, !inside));
+		const out = mul(rotate(mul(sub(b, a), 1 / dist(a, b)), inside ? -90 : 90), 0.2);
+		rest = clip(rest, add(a, out), add(b, out), inside);
+	}
+	// Nothing left means that they do not overlap.
+	if (rest.length < 3 || Math.abs(area(rest)) < 1e-6) return [poly];
+	return pieces.filter(p => p.length > 2 && Math.abs(area(p)) > 1e-6);
+}

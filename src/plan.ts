@@ -39,7 +39,7 @@ export const planSchema = z.strictObject({
 	})),
 	openings: z.array(z.strictObject({ at: pt, width: z.number().positive(), kind: z.enum(['open', 'auto_closing']) })),
 	objects: z.array(z.strictObject({
-		kind: z.enum(['table', 'cupboard', 'couch', 'round_pillar', 'square_pillar', 'plant', 'large_plant', 'sculpture',
+		kind: z.enum(['table', 'round_table', 'cupboard', 'couch', 'round_pillar', 'square_pillar', 'plant', 'large_plant', 'sculpture',
 			'toilet', 'shower', 'sink', 'water_feature', 'other_round', 'other']),
 		...box,
 	})),

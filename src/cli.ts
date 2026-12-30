@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { Command, InvalidArgumentError } from 'commander';
 import { askForPlan } from './claude.ts';
-import { drawFloor, layOut } from './draw.ts';
+import { drawFloor, layOut, placeLetters } from './draw.ts';
 import { findFloors, type FloorFolder } from './floors.ts';
 import { bounds } from './geometry.ts';
 import { findMedia, prepareMedia, videoSeconds } from './media.ts';
@@ -35,7 +35,7 @@ const preview = (plan: FloorPlan) => {
 		const b = bounds(r.polygon);
 		return { at: [(b.minX + b.maxX) / 2, (b.minY + b.maxY) / 2] as [number, number], text: r.name };
 	});
-	return renderPreview(drawFloor(plan, new Map(plan.transitions.map(t => [t.shaft, t.shaft]))), names);
+	return renderPreview(drawFloor(plan, placeLetters([plan], new Map(plan.transitions.map(t => [t.shaft, t.shaft])))), names);
 };
 
 function readPlan(file: string): FloorPlan {

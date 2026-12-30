@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cutWall, drawFloor, drawTransition, layOut, trimToWalls } from '../src/draw.ts';
+import { cutWall, drawFloor, drawTransition, layOut, placeLetters, trimToWalls } from '../src/draw.ts';
 import { parseLevel } from '../src/floors.ts';
-import { area, bounds, inPolygon, rect, rotate, type Pt } from '../src/geometry.ts';
+import { add, area, bounds, inPolygon, rect, rotate, subtract, type Pt } from '../src/geometry.ts';
 import { focalPixels } from '../src/media.ts';
 import { readSymbols, writeOmap } from '../src/omap.ts';
 import { checkPlan, type FloorPlan, type Transition } from '../src/plan.ts';
@@ -72,11 +72,20 @@ test('stairs stop at the face of the walls around them', () => {
 	assert.ok(drawn.indexOf('1102') > drawn.lastIndexOf('1206'));
 });
 
-test('the staircase letter stands beside the stairs, outside if there is room', () => {
+test('the staircase letter stands beside the stairs, outside if possible, at the same spot on all floors', () => {
 	const t = stairs({ center: [2, 2.9], length: 3 });
-	const [x, y] = drawFloor(plan([t]), new Map([['S1', 'A']])).find(o => o.code === '1221')!.pts[0];
-	assert.ok(!inPolygon([x, y], rect(t.center, t.length, t.width, 0)));
-	assert.ok(!inPolygon([x, y], plan([]).rooms[0].polygon));
+	// Upstairs a wall runs where the letter would stand on the lower floor alone.
+	const alone = placeLetters([plan([t])], new Map([['S1', 'A']])).get('S1')!.at;
+	const upper = plan([t], { lines: [{ kind: 'outer_wall', points: [add(alone, [-1, 0]), add(alone, [1, 0])], closed: false }] });
+	const { at } = placeLetters([plan([t]), upper], new Map([['S1', 'A']])).get('S1')!;
+	assert.notDeepEqual(at, alone);
+	for (const p of [alone, at]) {
+		assert.ok(!inPolygon(p, rect(t.center, t.length, t.width, 0)));
+		assert.ok(!inPolygon(p, plan([]).rooms[0].polygon));
+	}
+	const letter = (p: FloorPlan) => drawFloor(p, new Map([['S1', { text: 'A', at }]])).filter(o => o.code === '1221').map(o => o.pts[0]);
+	assert.deepEqual(letter(upper), [at]);
+	assert.deepEqual(letter(plan([])), []);
 });
 
 test('floors are moved until two shared shafts coincide', () => {
@@ -135,7 +144,7 @@ test('the map uses existing symbols, 1 m is 1/0.7 mm and floors do not overlap',
 	assert.equal(symbols.size, 129);
 	assert.deepEqual(symbols.get('1205'), { id: 29, type: 4, rotatable: true });
 	assert.equal(symbols.get('1102')!.rotatable, false);
-	const objects = (['table', 'cupboard', 'couch', 'round_pillar', 'square_pillar', 'plant', 'large_plant', 'sculpture', 'toilet', 'shower', 'sink', 'water_feature', 'other_round', 'other'] as const)
+	const objects = (['table', 'round_table', 'cupboard', 'couch', 'round_pillar', 'square_pillar', 'plant', 'large_plant', 'sculpture', 'toilet', 'shower', 'sink', 'water_feature', 'other_round', 'other'] as const)
 		.map((kind, i) => ({ kind, center: [i / 2, 1] as Pt, length: 1, width: 0.5, direction: 30 }));
 	const lines = (['outer_wall', 'inner_wall', 'partition', 'curtain', 'passable_railing', 'uncrossable_railing', 'step', 'stage_edge'] as const)
 		.map((kind, i) => ({ kind, points: [[0, i], [7, i]] as Pt[], closed: false }));
@@ -151,4 +160,16 @@ test('the map uses existing symbols, 1 m is 1/0.7 mm and floors do not overlap',
 	const wall = writeOmap([{ name: 'a&b', objects: [{ code: '1102', pts: [[0, 0], [7, -7]] }] }]);
 	assert.match(wall, /<part name="a&#38;b">/);
 	assert.match(wall, /symbol="2"><coords count="2">0 0;10000 10000 16;</);
+});
+
+test('voids are pink, but never over stairs', () => {
+	const hall: Pt[] = [[0, 0], [10, 0], [10, 10], [4, 10], [4, 6], [0, 6]];
+	const t = stairs({ kind: 'straight_stairs', center: [5, 5], length: 4, width: 2, direction: 30 });
+	const pink = drawFloor(plan([t], { rooms: [{ ...plan([]).rooms[0], polygon: hall, access: 'open_air' }], lines: [] })).filter(o => o.code === '1222');
+	const covered = (p: Pt) => pink.some(o => inPolygon(p, o.pts));
+	const hole = rect(t.center, 4, 2, 30);
+	for (let x = 0.03; x < 10; x += 0.27) for (let y = 0.04; y < 10; y += 0.29) {
+		assert.equal(covered([x, y]), inPolygon([x, y], hall) && !inPolygon([x, y], hole), `${x} ${y}`);
+	}
+	assert.deepEqual(subtract(hall, rect([20, 20], 1, 1, 0)), [hall]);
 });

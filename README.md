@@ -55,6 +55,7 @@ documents that are visible in the footage are sent too.
 
 - Walk slowly, camera level and horizontal, one continuous video per floor. Turn slowly.
 - Start in front of a staircase, and film every staircase and lift on every floor: they align the floors.
+- Photograph the evacuation plan on each floor, straight on and close enough to read. It shows the layout of the whole floor.
 - Go into each room, or at least turn once in the doorway. Rooms that are not filmed become grey blocks at best.
 - Add one measured length per floor in a text file, such as `Korridor ist 2.40 m breit`. It overrides the estimates and
   improves the scale more than anything else.
