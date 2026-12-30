@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cutWall, drawFloor, drawTransition, layOut } from '../src/draw.ts';
+import { cutWall, drawFloor, drawTransition, layOut, trimToWalls } from '../src/draw.ts';
 import { parseLevel } from '../src/floors.ts';
 import { area, bounds, inPolygon, rect, rotate, type Pt } from '../src/geometry.ts';
 import { focalPixels } from '../src/media.ts';
@@ -56,6 +56,20 @@ test('up flight starts at the entry on the stated side', () => {
 		const total = both.filter(o => o.closed).reduce((sum, o) => sum + area(o.pts), 0);
 		assert.ok(Math.abs(total - 8) < 1e-6);
 	}
+});
+
+test('stairs stop at the face of the walls around them', () => {
+	const p = plan([], { lines: [
+		{ kind: 'outer_wall', points: [[12, 0], [12, 8]], closed: false }, // far end
+		{ kind: 'partition', points: [[0, 3], [12, 3]], closed: false }, // left
+		{ kind: 'inner_wall', points: [[0, -2], [12, -2]], closed: false }, // too far away
+	] });
+	const t = trimToWalls(stairs(), p);
+	const b = bounds(rect(t.center, t.length, t.width, t.direction));
+	close([b.minX, b.minY], [8, 1]);
+	close([b.maxX, b.maxY], [11.72, 2.86]);
+	const drawn = drawFloor(plan([stairs()], { lines: p.lines, openings: [] })).map(o => o.code);
+	assert.ok(drawn.indexOf('1102') > drawn.lastIndexOf('1206'));
 });
 
 test('the staircase letter stands beside the stairs, outside if there is room', () => {

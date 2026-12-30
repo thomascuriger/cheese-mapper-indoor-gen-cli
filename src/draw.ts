@@ -1,4 +1,4 @@
-import { add, bounds, closestOnSegment, dist, inPolygon, lerp, mul, rect, unit, type Pt } from './geometry.ts';
+import { add, bounds, closestOnSegment, dist, inPolygon, lerp, mul, rect, sub, unit, type Pt } from './geometry.ts';
 import { planPoints, type FloorPlan, type Transition } from './plan.ts';
 import type { LinkedBuilding } from './stairs.ts';
 
@@ -128,6 +128,32 @@ export function drawTransition(t: Transition): MapObject[] {
 	];
 }
 
+/** Half the drawn width of a wall in metres. */
+const halfWidth = (kind: FloorPlan['lines'][number]['kind']) => (kind === 'outer_wall' ? 0.28 : 0.14);
+
+/** Walls are drawn wider than a line, so a shaft that reaches the middle of a wall is cut back to its face. */
+export function trimToWalls(t: Transition, plan: FloorPlan): Transition {
+	const walls = plan.lines.filter(l => l.kind !== 'step' && l.kind !== 'stage_edge').flatMap(l =>
+		l.points.slice(l.closed ? 0 : 1).map((p, i) => ({ a: l.points.at(l.closed ? i - 1 : i)!, b: p, half: halfWidth(l.kind) })));
+	const dot = (p: Pt, q: Pt) => p[0] * q[0] + p[1] * q[1];
+	const side = (angle: number, reach: number, across: number) => {
+		const out = unit(t.direction + angle), edge = unit(t.direction + angle + 90);
+		let limit = reach;
+		for (const { a, b, half } of walls) {
+			const p = sub(a, t.center), q = sub(b, t.center);
+			const parallel = Math.abs(dot(sub(q, p), out)) < 0.15 * dist(p, q);
+			const from = Math.max(-across, Math.min(dot(p, edge), dot(q, edge))), to = Math.min(across, Math.max(dot(p, edge), dot(q, edge)));
+			const wall = (dot(p, out) + dot(q, out)) / 2;
+			if (parallel && to - from > 0.3 && Math.abs(wall - reach) < half + 0.25) limit = Math.min(limit, wall - half);
+		}
+		return limit;
+	};
+	const L = t.length / 2, W = t.width / 2;
+	const far = side(0, L, W), left = side(90, W, L), near = side(180, L, W), right = side(270, W, L);
+	const shift = add(mul(unit(t.direction), (far - near) / 2), mul(unit(t.direction + 90), (left - right) / 2));
+	return { ...t, center: add(t.center, shift), length: far + near, width: left + right };
+}
+
 /** Puts the letter beside the staircase, preferably outside the building or on a closed room, off walls and furniture. */
 function placeLetter(t: Transition, plan: FloorPlan, taken: Pt[]): Pt {
 	const box = 1.1, spiral = t.kind === 'spiral_stairs';
@@ -176,8 +202,8 @@ export function drawFloor(plan: FloorPlan, letters: Map<string, string> = new Ma
 			const turn = o.kind === 'toilet' || o.kind === 'sink' ? 90 : 0;
 			return { code: o.kind === 'round_pillar' && Math.max(o.length, o.width) > 0.7 ? '1108' : POINTS[o.kind]!, pts: [o.center], rotation: o.direction + turn };
 		}),
+		...plan.transitions.flatMap(t => drawTransition(t.kind === 'spiral_stairs' ? t : trimToWalls(t, plan))),
 		...drawWalls(plan),
-		...plan.transitions.flatMap(drawTransition),
 		...placed,
 	];
 }
