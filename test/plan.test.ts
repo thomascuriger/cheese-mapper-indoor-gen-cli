@@ -5,7 +5,7 @@ import { parseLevel } from '../src/floors.ts';
 import { add, area, bounds, dist, inPolygon, rect, rotate, subtract, type Pt } from '../src/geometry.ts';
 import { focalPixels, sharpness } from '../src/media.ts';
 import { readSymbols, writeOmap } from '../src/omap.ts';
-import { checkPlan, type FloorPlan, type Transition } from '../src/plan.ts';
+import { checkPlan, planSchema, type FloorPlan, type Transition } from '../src/plan.ts';
 import { linkFloors, renameShafts } from '../src/stairs.ts';
 import { readFileSync } from 'node:fs';
 
@@ -195,4 +195,13 @@ test('shafts get building-wide ids, and never the same one twice on a floor', ()
 test('a blurred frame counts as less sharp', () => {
 	const edge = (soft: number) => Uint8Array.from({ length: 40 * 30 }, (_, i) => 255 * Math.min(1, Math.max(0, ((i % 40) - 20) / soft + 0.5)));
 	assert.ok(sharpness(edge(1), 40) > 2 * sharpness(edge(6), 40));
+});
+
+test('the surveyed school is linked without contradictions', () => {
+	const floors = [1, 2].map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`data/school/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
+	for (const f of floors) assert.deepEqual(checkPlan(f.plan), []);
+	const building = linkFloors(floors);
+	assert.deepEqual(building.warnings, []);
+	assert.deepEqual([...building.letters.values()], ['A', 'B']);
+	assert.ok(!writeOmap(layOut(building)).includes('NaN'));
 });

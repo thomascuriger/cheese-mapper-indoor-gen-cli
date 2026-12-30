@@ -1,0 +1,868 @@
+{
+ "measurements": [
+  {
+   "what": "Floor tile grid (also ceiling grid), used as main scale",
+   "metres": 0.5,
+   "basis": "With a tile of 0.50 m the doors come out 0.90 m clear and about 2.0 m high (V1_069), the stair treads about 0.29 m (V1_154) and the ceiling 2.8 m (V1_087)",
+   "confidence": "high"
+  },
+  {
+   "what": "Single door, clear width",
+   "metres": 0.9,
+   "basis": "V1_069: 1.8 tiles clear, 2.07 tiles including the frame",
+   "confidence": "high"
+  },
+  {
+   "what": "Ceiling height",
+   "metres": 2.8,
+   "basis": "V1_087, focal length about 1080 px solved from floor and ceiling tiles, camera height 1.6 m",
+   "confidence": "medium"
+  },
+  {
+   "what": "Corridor width between wall centre lines",
+   "metres": 5,
+   "basis": "V1_173: 9.8 tiles counted along the east end wall",
+   "confidence": "high"
+  },
+  {
+   "what": "Depth of the rooms north and south of the corridor",
+   "metres": 6,
+   "basis": "V1_034, V1_045, V1_069, V1_137: distance from door wall to far wall",
+   "confidence": "high"
+  },
+  {
+   "what": "Corridor length, west door to east end wall",
+   "metres": 30,
+   "basis": "Chained from stair front (3.5 m), pillars at 12 m and 20 m and wooden stairs at 23 m; V1_009, V1_055, V1_153, V1_171, V1_189",
+   "confidence": "medium"
+  },
+  {
+   "what": "Distance between the two pairs of pillars",
+   "metres": 8,
+   "basis": "V1_189 and V1_191",
+   "confidence": "high"
+  },
+  {
+   "what": "Tread of the wooden stairs",
+   "metres": 0.29,
+   "basis": "V1_154: step sides compared with the tiles at the same depth",
+   "confidence": "medium"
+  }
+ ],
+ "rooms": [
+  {
+   "name": "Corridor / hall",
+   "polygon": [
+    [
+     0,
+     6
+    ],
+    [
+     30,
+     6
+    ],
+    [
+     30,
+     11
+    ],
+    [
+     0,
+     11
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_009, V1_055, V1_173, V1_187, V1_198",
+   "confidence": "high"
+  },
+  {
+   "name": "WC",
+   "polygon": [
+    [
+     8,
+     11
+    ],
+    [
+     12,
+     11
+    ],
+    [
+     12,
+     17
+    ],
+    [
+     8,
+     17
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_034 to V1_050",
+   "confidence": "high"
+  },
+  {
+   "name": "Meeting room (tables in U)",
+   "polygon": [
+    [
+     12,
+     11
+    ],
+    [
+     21,
+     11
+    ],
+    [
+     21,
+     17
+    ],
+    [
+     12,
+     17
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_096 to V1_110",
+   "confidence": "high"
+  },
+  {
+   "name": "Classroom north-east",
+   "polygon": [
+    [
+     21,
+     11
+    ],
+    [
+     30,
+     11
+    ],
+    [
+     30,
+     17
+    ],
+    [
+     21,
+     17
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_137 to V1_153",
+   "confidence": "high"
+  },
+  {
+   "name": "Room with shelves",
+   "polygon": [
+    [
+     10,
+     0
+    ],
+    [
+     18,
+     0
+    ],
+    [
+     18,
+     6
+    ],
+    [
+     10,
+     6
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_069 to V1_086",
+   "confidence": "high"
+  },
+  {
+   "name": "Classroom south-east",
+   "polygon": [
+    [
+     18,
+     0
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     30,
+     6
+    ],
+    [
+     18,
+     6
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_114 to V1_131",
+   "confidence": "high"
+  },
+  {
+   "name": "Room behind red door",
+   "polygon": [
+    [
+     0,
+     11
+    ],
+    [
+     8,
+     11
+    ],
+    [
+     8,
+     17
+    ],
+    [
+     0,
+     17
+    ]
+   ],
+   "access": "closed",
+   "evidence": "Shut red door in V1_023, V1_024, V1_198, V1_201; not filmed inside, extent derived from the WC wall and the building outline",
+   "confidence": "low"
+  }
+ ],
+ "lines": [
+  {
+   "kind": "outer_wall",
+   "points": [
+    [
+     0,
+     6
+    ],
+    [
+     10,
+     6
+    ],
+    [
+     10,
+     0
+    ],
+    [
+     30,
+     0
+    ],
+    [
+     30,
+     17
+    ],
+    [
+     0,
+     17
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     0,
+     11
+    ],
+    [
+     30,
+     11
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     10,
+     6
+    ],
+    [
+     30,
+     6
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     8,
+     11
+    ],
+    [
+     8,
+     17
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     12,
+     11
+    ],
+    [
+     12,
+     17
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     21,
+     11
+    ],
+    [
+     21,
+     17
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     18,
+     0
+    ],
+    [
+     18,
+     6
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     0,
+     8.43
+    ],
+    [
+     3.5,
+     8.43
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "uncrossable_railing",
+   "points": [
+    [
+     23,
+     7.26
+    ],
+    [
+     27.6,
+     7.26
+    ],
+    [
+     27.6,
+     6
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "partition",
+   "points": [
+    [
+     8.7,
+     15.45
+    ],
+    [
+     8.7,
+     17
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "partition",
+   "points": [
+    [
+     9.8,
+     15.45
+    ],
+    [
+     9.8,
+     17
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "partition",
+   "points": [
+    [
+     10.9,
+     15.45
+    ],
+    [
+     10.9,
+     17
+    ]
+   ],
+   "closed": false
+  }
+ ],
+ "openings": [
+  {
+   "at": [
+    0,
+    7.25
+   ],
+   "width": 1.9,
+   "kind": "open"
+  },
+  {
+   "at": [
+    10,
+    11
+   ],
+   "width": 0.9,
+   "kind": "open"
+  },
+  {
+   "at": [
+    19.8,
+    11
+   ],
+   "width": 0.9,
+   "kind": "open"
+  },
+  {
+   "at": [
+    22.2,
+    11
+   ],
+   "width": 0.9,
+   "kind": "open"
+  },
+  {
+   "at": [
+    16,
+    6
+   ],
+   "width": 0.9,
+   "kind": "open"
+  },
+  {
+   "at": [
+    20.5,
+    6
+   ],
+   "width": 1.9,
+   "kind": "open"
+  }
+ ],
+ "objects": [
+  {
+   "kind": "square_pillar",
+   "center": [
+    12,
+    7.5
+   ],
+   "length": 0.4,
+   "width": 0.4,
+   "direction": 0
+  },
+  {
+   "kind": "square_pillar",
+   "center": [
+    12,
+    9.5
+   ],
+   "length": 0.4,
+   "width": 0.4,
+   "direction": 0
+  },
+  {
+   "kind": "square_pillar",
+   "center": [
+    20,
+    7.5
+   ],
+   "length": 0.4,
+   "width": 0.4,
+   "direction": 0
+  },
+  {
+   "kind": "square_pillar",
+   "center": [
+    20,
+    9.5
+   ],
+   "length": 0.4,
+   "width": 0.4,
+   "direction": 0
+  },
+  {
+   "kind": "large_plant",
+   "center": [
+    5.6,
+    6.5
+   ],
+   "length": 0.6,
+   "width": 0.6,
+   "direction": 0
+  },
+  {
+   "kind": "couch",
+   "center": [
+    7.5,
+    6.52
+   ],
+   "length": 2.4,
+   "width": 0.85,
+   "direction": 0
+  },
+  {
+   "kind": "large_plant",
+   "center": [
+    9.4,
+    6.5
+   ],
+   "length": 0.6,
+   "width": 0.6,
+   "direction": 0
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    26,
+    10.71
+   ],
+   "length": 4,
+   "width": 0.45,
+   "direction": 0
+  },
+  {
+   "kind": "toilet",
+   "center": [
+    9.25,
+    16.62
+   ],
+   "length": 0.6,
+   "width": 0.4,
+   "direction": 270
+  },
+  {
+   "kind": "toilet",
+   "center": [
+    10.35,
+    16.62
+   ],
+   "length": 0.6,
+   "width": 0.4,
+   "direction": 270
+  },
+  {
+   "kind": "toilet",
+   "center": [
+    11.45,
+    16.62
+   ],
+   "length": 0.6,
+   "width": 0.4,
+   "direction": 270
+  },
+  {
+   "kind": "sink",
+   "center": [
+    11.72,
+    13.8
+   ],
+   "length": 0.45,
+   "width": 0.5,
+   "direction": 180
+  },
+  {
+   "kind": "sink",
+   "center": [
+    11.72,
+    12.8
+   ],
+   "length": 0.45,
+   "width": 0.5,
+   "direction": 180
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    12.28,
+    14
+   ],
+   "length": 3,
+   "width": 0.45,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    23.4,
+    12.78
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    25.12,
+    12.78
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    26.85,
+    12.78
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    23.4,
+    15.45
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    25.12,
+    15.45
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    26.85,
+    15.45
+   ],
+   "length": 1.95,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    28.7,
+    14
+   ],
+   "length": 1.6,
+   "width": 0.8,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    16.8,
+    1.63
+   ],
+   "length": 1.6,
+   "width": 1,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    14.8,
+    2
+   ],
+   "length": 3.5,
+   "width": 0.5,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    13.2,
+    2
+   ],
+   "length": 3.5,
+   "width": 0.5,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    11.6,
+    2
+   ],
+   "length": 3.5,
+   "width": 0.5,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    18.85,
+    2.25
+   ],
+   "length": 3.95,
+   "width": 0.8,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    22.9,
+    3.8
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    25.4,
+    3.8
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    27.9,
+    3.8
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    22.9,
+    1.55
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    25.4,
+    1.55
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    27.9,
+    1.55
+   ],
+   "length": 1,
+   "width": 1,
+   "direction": 0
+  }
+ ],
+ "shapes": [
+  {
+   "kind": "table",
+   "polygon": [
+    [
+     14,
+     13
+    ],
+    [
+     14.75,
+     13
+    ],
+    [
+     14.75,
+     15.4
+    ],
+    [
+     18.3,
+     15.4
+    ],
+    [
+     18.3,
+     13
+    ],
+    [
+     19,
+     13
+    ],
+    [
+     19,
+     16.1
+    ],
+    [
+     14,
+     16.1
+    ]
+   ]
+  }
+ ],
+ "internalStairs": [],
+ "transitions": [
+  {
+   "shaft": "S1",
+   "kind": "u_stairs",
+   "center": [
+    1.75,
+    9.75
+   ],
+   "length": 3.5,
+   "width": 2.5,
+   "direction": 180,
+   "goesUp": true,
+   "goesDown": false,
+   "upSide": "right",
+   "looks": "Grey steps, solid blue wall between the flights, beige/yellow side wall towards the entrance passage, green corridor wall on the other side. About 8 steps up to a half landing at the west outer wall. At the west end of the building beside the double entrance door and near the red door. The space under the upper flight is open.",
+   "evidence": "V1_025, V1_198, V1_199, V1_200, V1_206",
+   "confidence": "high"
+  },
+  {
+   "shaft": "S2",
+   "kind": "straight_stairs",
+   "center": [
+    25.3,
+    6.65
+   ],
+   "length": 4.6,
+   "width": 1.2,
+   "direction": 0,
+   "goesUp": true,
+   "goesDown": false,
+   "upSide": "right",
+   "looks": "Straight wooden (light brown) flight of about 17 steps along the cream south corridor wall, climbing east, solid sides without railing below, black railing at the stair opening above. Next to the double door of the south-east classroom, opposite the grey lockers.",
+   "evidence": "V1_154, V1_161, V1_166, V1_171, V1_179, V1_187",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  "The room behind the red door (about x 5.5, north side of the corridor) was shut and not filmed. Is it accessible, and does it really fill the whole north-west corner (8 x 6 m)?",
+  "What lies south of the corridor between x 0 and 10? No door was seen there, and the end of a grey wall like the outer walls shows at x 10, so I drew it as outside the building. Please check.",
+  "The double door at the west end opens into black in the footage. Is it an exit to the outside or a passage to another part of the building, and may runners use it?",
+  "Is the space under the upper flight of the grey stairs (S1), and the space behind the wooden stairs (S2) at the east end, open to runners?",
+  "Neither staircase has a flight going down on this floor. Please confirm there is no basement access.",
+  "Behind the pillars there is an opening in the ceiling (void with black railing on level 2, roughly between the two pairs of pillars, x 12 to 20, y 7.5 to 9.5). It has no effect on this floor but should match the void on level 2."
+ ]
+}
