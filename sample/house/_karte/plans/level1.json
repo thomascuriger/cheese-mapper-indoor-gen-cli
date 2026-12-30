@@ -1,0 +1,563 @@
+{
+ "measurements": [
+  {
+   "what": "Floor and ceiling tile grid",
+   "metres": 0.5,
+   "basis": "Hall is 4.1 to 4.15 tiles wide (V1_126, V1_111). With a 0.50 m tile, the clear door width comes to 0.80 m, the camera height to 1.65 m and the ceiling to about 2.5 m. All plausible, so the tile is taken as 0.50 m.",
+   "confidence": "high"
+  },
+  {
+   "what": "Clear door width",
+   "metres": 0.8,
+   "basis": "Door opening is 0.39 of the hall width in V1_091. All five doors look identical, frame outside about 0.94 m.",
+   "confidence": "high"
+  },
+  {
+   "what": "Hall, bathroom and stairwell clear width",
+   "metres": 2.07,
+   "basis": "Tile count at the landing edge and at both end walls (V1_126, V1_111)",
+   "confidence": "high"
+  },
+  {
+   "what": "Hall length, bathroom wall to top step",
+   "metres": 3.06,
+   "basis": "Focal length about 660 px derived from floor tile rows; distances from V1_126 and V1_091",
+   "confidence": "medium"
+  },
+  {
+   "what": "Stairwell length, top step to end wall",
+   "metres": 3.37,
+   "basis": "V1_126 and V1_127 both give 3.37 to 3.38 m",
+   "confidence": "medium"
+  },
+  {
+   "what": "Bathroom depth inside",
+   "metres": 2.35,
+   "basis": "Back wall distance minus door distance, V1_111 and V1_091",
+   "confidence": "medium"
+  },
+  {
+   "what": "West rooms, east-west inside",
+   "metres": 4.1,
+   "basis": "Tile rows and ceiling grid in V1_029, V1_049, V1_109; views through two doors in V1_088 and V1_108; tiles along the south wall in V1_032 agree",
+   "confidence": "medium"
+  },
+  {
+   "what": "East rooms, east-west inside",
+   "metres": 4.45,
+   "basis": "Tile rows and ceiling grid in V1_094; views through two doors in V1_043 and V1_068",
+   "confidence": "medium"
+  },
+  {
+   "what": "Inner wall thickness",
+   "metres": 0.12,
+   "basis": "Position of the continuous tile grid on both sides of the hall wall, V1_126 and V1_032",
+   "confidence": "medium"
+  },
+  {
+   "what": "Cupboard length, SW room",
+   "metres": 2.6,
+   "basis": "Tiles counted along the cupboard front in V1_032, both ends visible",
+   "confidence": "medium"
+  },
+  {
+   "what": "Cupboard length, NW room",
+   "metres": 1.6,
+   "basis": "Tiles from the hall wall to the near end (V1_056) and from the window wall to the far end (V1_055)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Cupboard length, NE room",
+   "metres": 1.8,
+   "basis": "Tiles counted along the cupboard front in V1_078",
+   "confidence": "medium"
+  },
+  {
+   "what": "Outer wall thickness",
+   "metres": 0.3,
+   "basis": "Assumed, only the window reveals are visible",
+   "confidence": "low"
+  }
+ ],
+ "rooms": [
+  {
+   "name": "Hall",
+   "polygon": [
+    [
+     4.44,
+     2.71
+    ],
+    [
+     6.63,
+     2.71
+    ],
+    [
+     6.63,
+     5.83
+    ],
+    [
+     4.44,
+     5.83
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_001, V1_091, V1_116, V1_126, V1_127",
+   "confidence": "high"
+  },
+  {
+   "name": "Bathroom",
+   "polygon": [
+    [
+     4.44,
+     0.15
+    ],
+    [
+     6.63,
+     0.15
+    ],
+    [
+     6.63,
+     2.71
+    ],
+    [
+     4.44,
+     2.71
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_091, V1_111 to V1_125",
+   "confidence": "high"
+  },
+  {
+   "name": "Bedroom SW",
+   "polygon": [
+    [
+     0.15,
+     0.15
+    ],
+    [
+     4.44,
+     0.15
+    ],
+    [
+     4.44,
+     4.7
+    ],
+    [
+     0.15,
+     4.7
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_029 to V1_043, V1_109",
+   "confidence": "high"
+  },
+  {
+   "name": "Bedroom NW",
+   "polygon": [
+    [
+     0.15,
+     4.7
+    ],
+    [
+     4.44,
+     4.7
+    ],
+    [
+     4.44,
+     9.35
+    ],
+    [
+     0.15,
+     9.35
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_049 to V1_068, V1_088",
+   "confidence": "high"
+  },
+  {
+   "name": "Bedroom NE",
+   "polygon": [
+    [
+     6.63,
+     4.7
+    ],
+    [
+     11.29,
+     4.7
+    ],
+    [
+     11.29,
+     9.35
+    ],
+    [
+     6.63,
+     9.35
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_068 to V1_088",
+   "confidence": "high"
+  },
+  {
+   "name": "Bedroom SE",
+   "polygon": [
+    [
+     6.63,
+     0.15
+    ],
+    [
+     11.29,
+     0.15
+    ],
+    [
+     11.29,
+     4.7
+    ],
+    [
+     6.63,
+     4.7
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_043, V1_094 to V1_108",
+   "confidence": "high"
+  }
+ ],
+ "lines": [
+  {
+   "kind": "outer_wall",
+   "points": [
+    [
+     0.15,
+     0.15
+    ],
+    [
+     11.29,
+     0.15
+    ],
+    [
+     11.29,
+     9.35
+    ],
+    [
+     0.15,
+     9.35
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     4.44,
+     0.15
+    ],
+    [
+     4.44,
+     9.35
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     6.63,
+     0.15
+    ],
+    [
+     6.63,
+     9.35
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     0.15,
+     4.7
+    ],
+    [
+     4.44,
+     4.7
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     6.63,
+     4.7
+    ],
+    [
+     11.29,
+     4.7
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     4.44,
+     2.71
+    ],
+    [
+     6.63,
+     2.71
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "uncrossable_railing",
+   "points": [
+    [
+     4.44,
+     5.83
+    ],
+    [
+     5.535,
+     5.83
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "partition",
+   "points": [
+    [
+     5.65,
+     1.2
+    ],
+    [
+     6.63,
+     1.2
+    ]
+   ],
+   "closed": false
+  }
+ ],
+ "openings": [
+  {
+   "at": [
+    5.535,
+    2.71
+   ],
+   "width": 0.8,
+   "kind": "open"
+  },
+  {
+   "at": [
+    4.44,
+    3.91
+   ],
+   "width": 0.8,
+   "kind": "open"
+  },
+  {
+   "at": [
+    6.63,
+    3.91
+   ],
+   "width": 0.8,
+   "kind": "open"
+  },
+  {
+   "at": [
+    4.44,
+    5.25
+   ],
+   "width": 0.8,
+   "kind": "open"
+  },
+  {
+   "at": [
+    6.63,
+    5.25
+   ],
+   "width": 0.8,
+   "kind": "open"
+  }
+ ],
+ "objects": [
+  {
+   "kind": "couch",
+   "center": [
+    1.3,
+    2.47
+   ],
+   "length": 2,
+   "width": 1.6,
+   "direction": 0
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    2.23,
+    0.6
+   ],
+   "length": 2.6,
+   "width": 0.6,
+   "direction": 0
+  },
+  {
+   "kind": "couch",
+   "center": [
+    0.8,
+    8.2
+   ],
+   "length": 2,
+   "width": 1,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    2.23,
+    4.98
+   ],
+   "length": 1.6,
+   "width": 0.45,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    3.46,
+    8.87
+   ],
+   "length": 1.2,
+   "width": 0.65,
+   "direction": 0
+  },
+  {
+   "kind": "couch",
+   "center": [
+    10.64,
+    8.2
+   ],
+   "length": 2,
+   "width": 1,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    9.63,
+    4.98
+   ],
+   "length": 1.8,
+   "width": 0.45,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    7.61,
+    8.87
+   ],
+   "length": 1.2,
+   "width": 0.65,
+   "direction": 0
+  },
+  {
+   "kind": "couch",
+   "center": [
+    10.09,
+    0.8
+   ],
+   "length": 2,
+   "width": 1,
+   "direction": 0
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    10.84,
+    3.4
+   ],
+   "length": 2,
+   "width": 0.6,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    7.61,
+    0.63
+   ],
+   "length": 1.2,
+   "width": 0.65,
+   "direction": 0
+  },
+  {
+   "kind": "shower",
+   "center": [
+    6.11,
+    0.75
+   ],
+   "length": 0.9,
+   "width": 0.9,
+   "direction": 90
+  },
+  {
+   "kind": "toilet",
+   "center": [
+    4.97,
+    0.62
+   ],
+   "length": 0.65,
+   "width": 0.4,
+   "direction": 90
+  },
+  {
+   "kind": "sink",
+   "center": [
+    4.71,
+    1.78
+   ],
+   "length": 0.42,
+   "width": 0.58,
+   "direction": 0
+  }
+ ],
+ "shapes": [],
+ "internalStairs": [],
+ "transitions": [
+  {
+   "shaft": "S1",
+   "kind": "u_stairs",
+   "center": [
+    5.535,
+    7.515
+   ],
+   "length": 3.37,
+   "width": 2.07,
+   "direction": 90,
+   "goesUp": false,
+   "goesDown": true,
+   "upSide": "left",
+   "looks": "Brown (wood-coloured) steps, white solid parapet between the two flights, black metal railing with three rails across the left half of the landing. Seen from the landing: green wall on the left, blue wall on the right, plain cream end wall without a window. Below floor level the side wall colours are swapped (blue left, green right). Flight down starts on the right, half landing at the far end, lower flight comes back on the left. A door on each side directly in front of the top step; the bathroom is at the opposite end of the hall.",
+   "evidence": "V1_001, V1_023, V1_116, V1_126, V1_127, V1_130; closed ceiling above the stairwell in V1_003 and V1_132",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  "Compass orientation is unknown. In this plan +y is the viewing direction from the hall towards the stairs, so the green wall is on the left (x small) and the blue wall on the right. NW, SW, NE and SE in the room names refer to the plan, not to true north. Please check that the other floors use the same orientation.",
+  "No measurement by the mapper is available: please measure one distance, for example the hall width (2.07 m here) or one floor tile (0.50 m assumed).",
+  "The east rooms come out about 0.35 m deeper than the west rooms (4.45 m against 4.1 m). Please check on site.",
+  "The outer wall thickness (0.30 m) is assumed.",
+  "The stairs only go down from this floor and the ceiling above them is closed. Is there an attic hatch or another way up?",
+  "No door leaves or door closers are visible, only frames. All doors are mapped as open; please confirm."
+ ]
+}

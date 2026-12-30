@@ -1,0 +1,569 @@
+{
+ "measurements": [
+  {
+   "what": "Floor tile edge (reference grid)",
+   "metres": 0.5,
+   "basis": "Assumed 0.50 m: with it the camera height comes out at 1.63 m, room height at 2.5 m and doors at about 2.05 m including frame (V1_009, V1_096). A 0.60 m tile would give a camera height of 1.95 m.",
+   "confidence": "high"
+  },
+  {
+   "what": "Room height",
+   "metres": 2.5,
+   "basis": "Blue living room wall in V1_096, relative to the 0.5 m tile grid",
+   "confidence": "medium"
+  },
+  {
+   "what": "Building depth (front wall to rear wall, centre lines)",
+   "metres": 9,
+   "basis": "Hall doors chained from the front wall (V1_038, V1_009), plus living room door to rear corner 4.2 m (V1_096, V1_097)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Building width (west to east, centre lines)",
+   "metres": 11,
+   "basis": "Living room width 4.1 m (V1_096), hall 2.05 m, WC and desk room depth 4.5 m from tile counts (V1_041, V1_021)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Hall clear width",
+   "metres": 2.05,
+   "basis": "Tile grid in V1_009 and V1_038",
+   "confidence": "high"
+  },
+  {
+   "what": "Single inner doors on the east side of the hall, outer frame width",
+   "metres": 0.97,
+   "basis": "Perspective along the green wall in V1_009 and V1_038; clear width about 0.85 m",
+   "confidence": "medium"
+  },
+  {
+   "what": "Terrace door outer frame width",
+   "metres": 1.74,
+   "basis": "Tile grid at the wall in V1_105 (92.5 px per tile, frame 321 px); clear width about 1.6 m",
+   "confidence": "high"
+  },
+  {
+   "what": "Front wall to first step of the stairs",
+   "metres": 5.5,
+   "basis": "Tile grid in V1_009 and V1_153, chained with V1_038",
+   "confidence": "medium"
+  },
+  {
+   "what": "Stair flight to half landing",
+   "metres": 2.25,
+   "basis": "8 visible steps in V1_009 times an assumed 0.28 m tread; the rest of the 3.35 m shaft is the landing",
+   "confidence": "medium"
+  },
+  {
+   "what": "Length of the cupboard in the desk room",
+   "metres": 2.4,
+   "basis": "Both ends located in V1_017 and V1_021, far end checked against the tile rows in V1_031",
+   "confidence": "medium"
+  }
+ ],
+ "rooms": [
+  {
+   "name": "Living room",
+   "polygon": [
+    [
+     0,
+     0
+    ],
+    [
+     4.2,
+     0
+    ],
+    [
+     4.2,
+     9
+    ],
+    [
+     0,
+     9
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_063-079, V1_096-113",
+   "confidence": "high"
+  },
+  {
+   "name": "Entrance hall",
+   "polygon": [
+    [
+     4.2,
+     0
+    ],
+    [
+     6.4,
+     0
+    ],
+    [
+     6.4,
+     5.6
+    ],
+    [
+     4.2,
+     5.6
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_001-019, V1_035-038, V1_056-062",
+   "confidence": "high"
+  },
+  {
+   "name": "Stairwell",
+   "polygon": [
+    [
+     4.2,
+     5.6
+    ],
+    [
+     6.4,
+     5.6
+    ],
+    [
+     6.4,
+     9
+    ],
+    [
+     4.2,
+     9
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_009, V1_019, V1_059-061, V1_151-155",
+   "confidence": "high"
+  },
+  {
+   "name": "WC",
+   "polygon": [
+    [
+     6.4,
+     0
+    ],
+    [
+     11,
+     0
+    ],
+    [
+     11,
+     1.7
+    ],
+    [
+     6.4,
+     1.7
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_006-007, V1_040-055",
+   "confidence": "high"
+  },
+  {
+   "name": "Small room with desk",
+   "polygon": [
+    [
+     6.4,
+     1.7
+    ],
+    [
+     11,
+     1.7
+    ],
+    [
+     11,
+     4.05
+    ],
+    [
+     6.4,
+     4.05
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_016-034",
+   "confidence": "high"
+  },
+  {
+   "name": "Kitchen",
+   "polygon": [
+    [
+     6.4,
+     4.05
+    ],
+    [
+     11,
+     4.05
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     6.4,
+     9
+    ]
+   ],
+   "access": "runnable",
+   "evidence": "V1_115-149",
+   "confidence": "high"
+  },
+  {
+   "name": "Terrace",
+   "polygon": [
+    [
+     -3,
+     4.5
+    ],
+    [
+     0,
+     4.5
+    ],
+    [
+     0,
+     8.5
+    ],
+    [
+     -3,
+     8.5
+    ]
+   ],
+   "access": "outdoor",
+   "evidence": "Paved area outside the living room door, V1_079-095, V1_105",
+   "confidence": "medium"
+  },
+  {
+   "name": "Front path",
+   "polygon": [
+    [
+     4.7,
+     -4.9
+    ],
+    [
+     5.9,
+     -4.9
+    ],
+    [
+     5.9,
+     0
+    ],
+    [
+     4.7,
+     0
+    ]
+   ],
+   "access": "outdoor",
+   "evidence": "Paved path outside the front door, only seen from inside: V1_004, V1_038-039",
+   "confidence": "medium"
+  }
+ ],
+ "lines": [
+  {
+   "kind": "outer_wall",
+   "points": [
+    [
+     0,
+     0
+    ],
+    [
+     11,
+     0
+    ],
+    [
+     11,
+     9
+    ],
+    [
+     0,
+     9
+    ]
+   ],
+   "closed": true
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     4.2,
+     0
+    ],
+    [
+     4.2,
+     9
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     6.4,
+     0
+    ],
+    [
+     6.4,
+     9
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     6.4,
+     1.7
+    ],
+    [
+     11,
+     1.7
+    ]
+   ],
+   "closed": false
+  },
+  {
+   "kind": "inner_wall",
+   "points": [
+    [
+     6.4,
+     4.05
+    ],
+    [
+     11,
+     4.05
+    ]
+   ],
+   "closed": false
+  }
+ ],
+ "openings": [
+  {
+   "at": [
+    5.3,
+    0
+   ],
+   "width": 1,
+   "kind": "open"
+  },
+  {
+   "at": [
+    6.4,
+    0.9
+   ],
+   "width": 0.85,
+   "kind": "open"
+  },
+  {
+   "at": [
+    6.4,
+    2.9
+   ],
+   "width": 0.85,
+   "kind": "open"
+  },
+  {
+   "at": [
+    6.4,
+    4.9
+   ],
+   "width": 0.85,
+   "kind": "open"
+  },
+  {
+   "at": [
+    4.2,
+    3.9
+   ],
+   "width": 1.4,
+   "kind": "open"
+  },
+  {
+   "at": [
+    0,
+    6.5
+   ],
+   "width": 1.6,
+   "kind": "open"
+  }
+ ],
+ "objects": [
+  {
+   "kind": "cupboard",
+   "center": [
+    4.48,
+    1.7
+   ],
+   "length": 1.6,
+   "width": 0.4,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    3.9,
+    1.7
+   ],
+   "length": 1.85,
+   "width": 0.45,
+   "direction": 90
+  },
+  {
+   "kind": "couch",
+   "center": [
+    0.58,
+    2.18
+   ],
+   "length": 2.2,
+   "width": 0.93,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    1.94,
+    2.22
+   ],
+   "length": 1.1,
+   "width": 0.7,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    2.1,
+    7.3
+   ],
+   "length": 2,
+   "width": 0.9,
+   "direction": 90
+  },
+  {
+   "kind": "large_plant",
+   "center": [
+    0.5,
+    8.45
+   ],
+   "length": 0.5,
+   "width": 0.5,
+   "direction": 0
+  },
+  {
+   "kind": "sink",
+   "center": [
+    7.68,
+    1.41
+   ],
+   "length": 0.42,
+   "width": 0.65,
+   "direction": 270
+  },
+  {
+   "kind": "toilet",
+   "center": [
+    8.56,
+    0.4
+   ],
+   "length": 0.63,
+   "width": 0.4,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    8.6,
+    3.76
+   ],
+   "length": 2.4,
+   "width": 0.42,
+   "direction": 0
+  },
+  {
+   "kind": "table",
+   "center": [
+    10.48,
+    2.85
+   ],
+   "length": 1.6,
+   "width": 0.8,
+   "direction": 90
+  },
+  {
+   "kind": "table",
+   "center": [
+    8.62,
+    6.42
+   ],
+   "length": 1.8,
+   "width": 0.8,
+   "direction": 0
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    6.78,
+    8.62
+   ],
+   "length": 0.6,
+   "width": 0.6,
+   "direction": 0
+  }
+ ],
+ "shapes": [
+  {
+   "kind": "table",
+   "polygon": [
+    [
+     7.3,
+     8.92
+    ],
+    [
+     7.3,
+     8.32
+    ],
+    [
+     10.32,
+     8.32
+    ],
+    [
+     10.32,
+     5.3
+    ],
+    [
+     10.92,
+     5.3
+    ],
+    [
+     10.92,
+     8.92
+    ]
+   ]
+  }
+ ],
+ "internalStairs": [],
+ "transitions": [
+  {
+   "shaft": "S1",
+   "kind": "u_stairs",
+   "center": [
+    5.3,
+    7.26
+   ],
+   "length": 3.33,
+   "width": 2.05,
+   "direction": 90,
+   "goesUp": true,
+   "goesDown": true,
+   "upSide": "left",
+   "looks": "Wooden U-stairs opposite the front door, about 8 steps to the half landing. Up flight on the left along the blue wall, down flight on the right along the green wall, narrow white wall or post between the flights, cream rear wall without a window. Kitchen door just before it on the right.",
+   "evidence": "V1_009, V1_019, V1_059-061, V1_151-155",
+   "confidence": "high"
+  }
+ ],
+ "questions": [
+  "Scale check: please measure one length on site, for example the clear hall width (estimated 2.05 m) or a floor tile (assumed 0.50 m).",
+  "The stairs were not walked in this video. Are both flights, up to the 1st floor and down to the basement, open for runners?",
+  "No door leaves are visible in any of the doorways. Do any of the doors have a closer or stay locked, in particular the front door and the terrace door?",
+  "The terrace and the front path have no fence or wall in the footage; they are open to the lawn. The drawing shows a purple line around them and across both outside doors. Is that only the edge of the mapped area, or will it be read as a barrier?",
+  "Around the house there are lawn, a paved driveway and a large hedge block to the south-west, seen only from the doors and windows. Should the outside area be mapped? If so, please film a lap around the house.",
+  "The kitchen counter is drawn as one L-shaped table along the north and east walls. V1_138 shows a small gap between the two base units in the corner, but the worktop is continuous. Is one shape fine for the map?"
+ ]
+}

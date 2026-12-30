@@ -1,5 +1,5 @@
 node_modules/
-# Footage and maps of real buildings stay out, only the plans of the invented school are kept.
+# Footage and maps of real buildings stay out, only the plans of the invented samples are kept.
 **/_karte/*
-!/sample/school/_karte/plans/
+!/sample/*/_karte/plans/
 *.log

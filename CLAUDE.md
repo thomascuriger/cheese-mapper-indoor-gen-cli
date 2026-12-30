@@ -14,7 +14,8 @@ node src/cli.ts map <folder>          # survey with Claude: 2 to 7 min for all f
 node test/compare.ts <folder>         # survey against the true dimensions
 node test/school.ts <folder>          # harder: L-shape, void, two staircases, furniture, locked rooms (about 40 s)
 node test/school.ts <folder> --compare
-node src/cli.ts build sample/school   # the same school with finished plans, no Claude needed
+node test/house.ts <folder>           # family house: three floors, garage, terrace, windows; also with --compare
+node src/cli.ts build sample/house    # samples with finished plans, no Claude needed (also sample/school)
 ```
 
 After changing `prompt.ts`, `plan.ts` or `claude.ts`, run synthetic, map and compare. After changing the drawing, run `build`
@@ -44,6 +45,8 @@ overview sheets are sent along with the question. One run each on the school, `-
 | Opus 5.6 medium | 383 s | 0.50 m | 0.06 m |
 | Opus 5.6 low | 298 s | 1.00 m | 1.10 m |
 | Sonnet 5.6 medium | 364 s | 0.40 m | entrance missed |
+
+The family house (three small floors, high, with the default review) took 308 s: worst wall 0.12 m, worst door 0.07 m.
 
 High and medium ran before frame preparation got faster (81 s to 14 s for both floors). These are rendered images with a regular
 tile grid; nobody has measured real footage yet. sharp's `stats()` is slow, use `sharpness()`.

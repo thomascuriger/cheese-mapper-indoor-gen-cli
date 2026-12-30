@@ -85,14 +85,22 @@ node test/compare.ts <folder>       # survey against the true dimensions
 node test/school.ts <folder>        # a harder building; add --compare after "map"
 ```
 
-`sample/school` is that harder building, ready to use: the rendered videos of two floors, and the plans Claude made of them.
-The building is invented. Try the drawing without Claude:
+## Samples
+
+Two invented buildings, ready to use: rendered videos of every floor, and the plans Claude made of them.
+
+- `sample/school`: two floors, L-shaped, two staircases, a void, toilets, locked rooms
+- `sample/house`: a family house on a slope with basement and garage, ground floor with terrace, first floor, one staircase
+
+Draw the maps and compare them with the true dimensions, without Claude:
 
 ```
-node src/cli.ts build sample/school
+node src/cli.ts build sample/house
+node test/house.ts sample/house --compare
 node test/school.ts sample/school --compare
 ```
 
-`node src/cli.ts map sample/school -o <other folder>` surveys it again.
+`node src/cli.ts map sample/house -o <other folder>` surveys it again. Without `--compare` the two scripts render the videos.
+To invent another building, copy `test/house.ts`; `test/building.ts` does the rendering and comparing.
 
 GPL-3.0-or-later. The symbol set is the one from CheeseMapper.

@@ -197,11 +197,13 @@ test('a blurred frame counts as less sharp', () => {
 	assert.ok(sharpness(edge(1), 40) > 2 * sharpness(edge(6), 40));
 });
 
-test('the surveyed school is linked without contradictions', () => {
-	const floors = [1, 2].map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`../sample/school/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
-	for (const f of floors) assert.deepEqual(checkPlan(f.plan), []);
-	const building = linkFloors(floors);
-	assert.deepEqual(building.warnings, []);
-	assert.deepEqual([...building.letters.values()], ['A', 'B']);
-	assert.ok(!writeOmap(layOut(building)).includes('NaN'));
+test('the samples are linked without contradictions', () => {
+	for (const [name, levels, letters] of [['school', [1, 2], ['A', 'B']], ['house', [-1, 0, 1], ['A']]] as const) {
+		const floors = levels.map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`../sample/${name}/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
+		for (const f of floors) assert.deepEqual(checkPlan(f.plan), []);
+		const building = linkFloors(floors);
+		assert.deepEqual(building.warnings, []);
+		assert.deepEqual([...building.letters.values()], [...letters]);
+		assert.ok(!writeOmap(layOut(building)).includes('NaN'));
+	}
 });
