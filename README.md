@@ -1,4 +1,4 @@
-# cheese-mapper-cli
+# cheese-mapper-indoor-gen-cli
 
 Turns photos and videos of a building into an indoor orienteering map: Claude looks at the footage, works out
 rooms, doors, stairs and dimensions, and the tool draws them with the ISInOM 2027 symbols at 1:700. The result is an
@@ -13,7 +13,7 @@ The dimensions are estimates. The map is a draft to correct on site, not a surve
 
 ```
 npm install
-npm link        # optional, makes the command "cheese-mapper-cli" available everywhere
+npm link        # optional, makes the command "cheese-mapper-indoor-gen-cli" available everywhere
 ```
 
 ## Use

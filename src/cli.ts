@@ -76,7 +76,7 @@ async function build(root: string, floors: FloorFolder[], out: string, extra: st
 	console.log(`\nMap:     ${target}\nPreview: ${join(out, 'preview.png')}\nReport:  ${join(out, 'report.md')}`);
 }
 
-const program = new Command('cheese-mapper-cli')
+const program = new Command('cheese-mapper-indoor-gen-cli')
 	.description('Turns photos and videos of a building into an indoor orienteering map (ISInOM 2027, 1:700).');
 
 program.command('scan').argument('<folder>', 'folder with one subfolder per floor')
