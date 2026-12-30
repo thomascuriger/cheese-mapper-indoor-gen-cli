@@ -16,6 +16,7 @@ node test/school.ts <folder>          # harder: L-shape, void, two staircases, f
 node test/school.ts <folder> --compare
 node test/house.ts <folder>           # family house: three floors, garage, terrace, windows; also with --compare
 node src/cli.ts build sample/house    # samples with finished plans, no Claude needed (also sample/school)
+node sample/course.ts                 # example course on sample/school, written to its _karte folder
 ```
 
 After changing `prompt.ts`, `plan.ts` or `claude.ts`, run synthetic, map and compare. After changing the drawing, run `build`
@@ -115,6 +116,17 @@ are cut out of it (`subtract`).
 - Floor numbers are as on site, including 0 and negative ones.
 - Separate wings or buildings on the same floor keep their true position to each other, also if they touch only on another floor.
 - Course setting is not part of the base map: controls, purple tapes, orange one-way arrows, forced crossings.
+
+### Courses
+`sample/course.ts` is a hand-made example, not part of the tool. It puts the overprint into its own map part "Course".
+- Unrotated, the start (701) points up the page, the arrows 1771.200 (line) and 1771.300 (point) to the right, but the large
+  arrow 1771.100 to the left.
+- On paper 1:700 a control circle is 4.4 m wide, the start triangle 4.5 m, the finish 5.1 m, a control number 2.2 x 2.8 m. In
+  small rooms put the numbers outside the outline.
+- 1771.300 is 2.6 x 1.4 m, so it just fits a gallery or flight 1.5 m wide.
+- Our own choices, not from a specification: course lines run straight across the sheet between floors, and a tape (1775)
+  closes a flight to a floor that is not on the map.
+- One-way passages can make a leg impossible: check every leg against walls, doors and arrows.
 
 ### Not covered yet
 Crossing stairs, the outline of the floor above over an open passage (1111, dashed), areas full of loose chairs as a grey dot
