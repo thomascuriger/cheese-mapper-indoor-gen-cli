@@ -1,6 +1,6 @@
 {
   "name": "cheese-mapper-indoor-gen-cli",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Turns photos and videos of a building into an indoor orienteering map (ISInOM 2027) for CheeseMapper",
   "license": "GPL-3.0-or-later",
   "private": true,

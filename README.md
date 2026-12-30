@@ -16,6 +16,23 @@ npm install
 npm link        # optional, makes the command "cheese-mapper-indoor-gen-cli" available everywhere
 ```
 
+### macOS
+
+Developed on Windows. Nothing in the code is specific to it, but the tool has not been tested on macOS yet.
+
+- Run `npm install` on the Mac, do not copy `node_modules` from another system: `sharp` and ffmpeg differ per platform.
+- ffmpeg is downloaded during `npm install`. If a proxy or `ignore-scripts` blocks that, run `brew install ffmpeg` and
+  `export FFMPEG_PATH="$(which ffmpeg)"`. The scripts in `test/` that render videos read `FFMPEG_BIN` instead.
+- `claude` must be in the `PATH`. Otherwise set `CLAUDE_PATH` to its executable.
+
+To check the installation without Claude:
+
+```
+npm test
+node src/cli.ts scan sample/house     # checks ffmpeg
+node src/cli.ts build sample/house    # checks sharp and the drawing
+```
+
 ## Use
 
 One folder per floor. Subfolders are fine, their names are passed on as hints.
