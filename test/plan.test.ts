@@ -198,7 +198,7 @@ test('a blurred frame counts as less sharp', () => {
 });
 
 test('the surveyed school is linked without contradictions', () => {
-	const floors = [1, 2].map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`data/school/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
+	const floors = [1, 2].map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`../sample/school/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
 	for (const f of floors) assert.deepEqual(checkPlan(f.plan), []);
 	const building = linkFloors(floors);
 	assert.deepEqual(building.warnings, []);

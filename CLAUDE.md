@@ -14,7 +14,7 @@ node src/cli.ts map <folder>          # survey with Claude: 2 to 7 min for all f
 node test/compare.ts <folder>         # survey against the true dimensions
 node test/school.ts <folder>          # harder: L-shape, void, two staircases, furniture, locked rooms (about 40 s)
 node test/school.ts <folder> --compare
-node src/cli.ts build test/data/school   # the same school with finished plans, no Claude needed
+node src/cli.ts build sample/school   # the same school with finished plans, no Claude needed
 ```
 
 After changing `prompt.ts`, `plan.ts` or `claude.ts`, run synthetic, map and compare. After changing the drawing, run `build`

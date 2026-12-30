@@ -85,14 +85,14 @@ node test/compare.ts <folder>       # survey against the true dimensions
 node test/school.ts <folder>        # a harder building; add --compare after "map"
 ```
 
-`test/data/school` is that harder building, ready to use: the rendered videos of two floors, and the plans Claude made of them.
+`sample/school` is that harder building, ready to use: the rendered videos of two floors, and the plans Claude made of them.
 The building is invented. Try the drawing without Claude:
 
 ```
-node src/cli.ts build test/data/school
-node test/school.ts test/data/school --compare
+node src/cli.ts build sample/school
+node test/school.ts sample/school --compare
 ```
 
-`node src/cli.ts map test/data/school -o <other folder>` surveys it again.
+`node src/cli.ts map sample/school -o <other folder>` surveys it again.
 
 GPL-3.0-or-later. The symbol set is the one from CheeseMapper.
