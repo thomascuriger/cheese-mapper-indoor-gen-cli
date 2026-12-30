@@ -53,11 +53,6 @@ export const planSchema = z.strictObject({
 export type FloorPlan = z.infer<typeof planSchema>;
 export type Transition = z.infer<typeof transitionSchema>;
 
-export const planJsonSchema = () => {
-	const { $schema, ...schema } = z.toJSONSchema(planSchema) as Record<string, unknown>;
-	return schema;
-};
-
 export const planPoints = (p: FloorPlan): Pt[] => [
 	...p.rooms.flatMap(r => r.polygon), ...p.lines.flatMap(l => l.points), ...p.transitions.map(t => t.center),
 ];

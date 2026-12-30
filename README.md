@@ -65,8 +65,9 @@ documents that are visible in the footage are sent too.
 1. **Frames** (`media.ts`): takes one frame per second, the sharpest of three candidates, and makes overview sheets.
 2. **Survey** (`prompt.ts`, `claude.ts`): Claude Code runs without any tool except reading images in the media folder. It returns a
    plan that follows a fixed schema (`plan.ts`). It then sees its own plan as a drawing and corrects it.
-3. **Stairs** (`stairs.ts`): floors are surveyed from the bottom up, and Claude gives a staircase the same id on each floor.
-   The tool then moves the floors until shared shafts lie on top of each other, makes sure that a flight going up arrives as a
+3. **Stairs** (`stairs.ts`): all floors are surveyed at the same time (`--parallel`), each in its own coordinates. Then Claude
+   says in one short step which staircase is which on the other floors. The tool turns and moves the floors until shared shafts
+   lie on top of each other, makes sure that a flight going up arrives as a
    flight going down, adds staircases missing on the neighbouring floor, and gives each staircase one letter.
 4. **Drawing** (`draw.ts`, `omap.ts`): cuts doors into walls and writes the objects into the empty symbol set in `assets/`.
    Conventions follow competition maps: rooms that are closed or were not filmed are grey, stairs that go both ways are
@@ -81,6 +82,7 @@ npm test
 npm run typecheck
 node test/synthetic.ts <folder>     # renders a test building with known dimensions, then run "map" on it
 node test/compare.ts <folder>       # survey against the true dimensions
+node test/school.ts <folder>        # a harder building; add --compare after "map"
 ```
 
 GPL-3.0-or-later. The symbol set is the one from CheeseMapper.

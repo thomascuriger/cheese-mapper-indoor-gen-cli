@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, extname, join, relative } from 'node:path';
 import { promisify } from 'node:util';
+import { availableParallelism } from 'node:os';
 import exifr from 'exifr';
 import ffmpegStatic from 'ffmpeg-static';
 import heicConvert from 'heic-convert';
@@ -17,7 +18,8 @@ const NOTE = new Set(['.txt', '.md']);
 const LONG_SIDE = 1568; // larger images are scaled down before Claude sees them anyway
 const SHEET = { columns: 3, rows: 3, tile: 512 };
 const CANDIDATES = 3; // frames compared per kept frame, to skip motion blur
-const VERSION = 1;
+const GREY = 320; // width of the images used to compare sharpness
+const VERSION = 3;
 
 export interface FloorMedia { photos: string[]; videos: string[]; notes: string[]; skipped: string[] }
 
@@ -36,6 +38,8 @@ export interface PreparedMedia {
 	/** Everything Claude needs to know about the images, one line each. */
 	index: string;
 	images: number;
+	/** Contact sheets and photos, to be shown to Claude right away. */
+	overview: string[];
 	warnings: string[];
 }
 
@@ -47,7 +51,7 @@ export async function videoSeconds(file: string): Promise<number> {
 	return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
 }
 
-async function pooled<T, R>(items: T[], fn: (item: T, i: number) => Promise<R>, size = 4): Promise<R[]> {
+export async function pooled<T, R>(items: T[], fn: (item: T, i: number) => Promise<R>, size = Math.max(4, Math.floor(availableParallelism() / 2))): Promise<R[]> {
 	const out: R[] = [];
 	let next = 0;
 	await Promise.all(Array.from({ length: Math.min(size, items.length) }, async () => {
@@ -86,32 +90,43 @@ async function contactSheet(frames: { file: string; label: string }[], target: s
 	await sharp({ create: { width: SHEET.columns * (w + 4), height: rows * (h + 4), channels: 3, background: '#fff' } }).composite(tiles).jpeg({ quality: 82 }).toFile(target);
 }
 
+/** Variance of the Laplacian: blurred images have weak edges. */
+export function sharpness(grey: Uint8Array, width: number): number {
+	let n = 0, sum = 0, squares = 0;
+	for (let i = width; i < grey.length - width; i++) {
+		if (i % width === 0 || i % width === width - 1) continue;
+		const v = 4 * grey[i] - grey[i - 1] - grey[i + 1] - grey[i - width] - grey[i + width];
+		n++; sum += v; squares += v * v;
+	}
+	return squares / n - (sum / n) ** 2;
+}
+
 async function prepareVideo(file: string, dir: string, id: string, fps: number, maxFrames: number) {
 	const seconds = await videoSeconds(file);
 	const rate = Math.min(fps, maxFrames / seconds);
 	const raw = join(dir, `${id}-raw`);
 	mkdirSync(raw);
-	await run(ffmpeg, ['-v', 'error', '-i', file, '-vf',
-		`fps=${rate * CANDIDATES},scale=${LONG_SIDE}:${LONG_SIDE}:force_original_aspect_ratio=decrease:force_divisible_by=2`, '-q:v', '3', join(raw, '%06d.jpg')],
+	const grey = join(raw, 'grey');
+	await run(ffmpeg, ['-v', 'error', '-i', file, '-filter_complex',
+		`[0:v]fps=${rate * CANDIDATES},split[a][b];[a]scale='min(${LONG_SIDE},iw)':'min(${LONG_SIDE},ih)':force_original_aspect_ratio=decrease:force_divisible_by=2[full];[b]scale=${GREY}:-2,format=gray[small]`,
+		'-map', '[full]', '-q:v', '3', join(raw, '%06d.jpg'), '-map', '[small]', '-f', 'rawvideo', grey],
 	{ maxBuffer: 1 << 26 });
-	const all = readdirSync(raw).sort();
+	const all = readdirSync(raw).filter(n => n.endsWith('.jpg')).sort();
 	if (!all.length) throw new Error(`ffmpeg found no frames in ${file}.`);
-	const groups = Array.from({ length: Math.ceil(all.length / CANDIDATES) }, (_, g) => g);
-	const frames = await pooled(groups, async g => {
-		const scored = await Promise.all(all.slice(g * CANDIDATES, (g + 1) * CANDIDATES).map(async (n, i) =>
-			({ n, i, s: (await sharp(join(raw, n)).resize(640).stats()).sharpness })));
+	const pixels = readFileSync(grey), bytes = Math.floor(pixels.length / all.length);
+	const frames = Array.from({ length: Math.ceil(all.length / CANDIDATES) }, (_, g) => {
+		const scored = all.slice(g * CANDIDATES, (g + 1) * CANDIDATES).map((n, i) =>
+			({ n, i, s: sharpness(pixels.subarray((g * CANDIDATES + i) * bytes, (g * CANDIDATES + i + 1) * bytes), GREY) }));
 		const best = scored.reduce((a, b) => (b.s > a.s ? b : a));
 		const target = join(dir, `${id}_${String(g + 1).padStart(3, '0')}.jpg`);
-		await sharp(join(raw, best.n)).toFile(target);
+		renameSync(join(raw, best.n), target);
 		return { file: target, label: `${id}_${String(g + 1).padStart(3, '0')}  ${clock((g * CANDIDATES + best.i) / (rate * CANDIDATES))}` };
 	});
 	const { width, height } = await sharp(frames[0].file).metadata();
 	rmSync(raw, { recursive: true });
 	const size = SHEET.columns * SHEET.rows, sheets: string[] = [];
-	for (let i = 0; i < frames.length; i += size) {
-		sheets.push(`${id}_sheet${String(sheets.length + 1).padStart(2, '0')}.jpg`);
-		await contactSheet(frames.slice(i, i + size), join(dir, sheets.at(-1)!));
-	}
+	for (let i = 0; i < frames.length; i += size) sheets.push(`${id}_sheet${String(sheets.length + 1).padStart(2, '0')}.jpg`);
+	await pooled(sheets, (s, i) => contactSheet(frames.slice(i * size, (i + 1) * size), join(dir, s)));
 	return { seconds, rate, frames: frames.length, sheets, width, height };
 }
 
@@ -139,15 +154,17 @@ export async function prepareMedia(floorDir: string, out: string, opts: { fps: n
 		return `- ${id}.jpg: photo "${name(f)}", ${await preparePhoto(f, join(out, `${id}.jpg`))}`;
 	});
 	lines.push(...photoLines);
+	const overview = photoLines.map((_, i) => join(out, `P${String(i + 1).padStart(2, '0')}.jpg`));
 	for (const [i, f] of media.videos.entries()) {
 		const id = `V${i + 1}`;
 		const v = await prepareVideo(f, out, id, opts.fps, opts.maxFrames);
 		images += v.frames;
+		overview.push(...v.sheets.map(s => join(out, s)));
 		if (v.rate < opts.fps) warnings.push(`${name(f)} is ${clock(v.seconds)} long: only one frame every ${(1 / v.rate).toFixed(1)} s is used. Film shorter clips or raise --max-frames.`);
 		lines.push(`- ${id}: video "${name(f)}", ${clock(v.seconds)} min, ${v.frames} frames ${id}_001.jpg to ${id}_${String(v.frames).padStart(3, '0')}.jpg (one every ${(1 / v.rate).toFixed(2)} s, ${v.width}x${v.height} px, focal length unknown). Overview: ${v.sheets.join(', ')}`);
 	}
 	for (const f of media.notes) lines.push(`- Note by the mapper "${name(f)}":\n${readFileSync(f, 'utf8').trim().replace(/^/gm, '    ')}`);
-	const result = { index: lines.join('\n'), images, warnings };
+	const result = { index: lines.join('\n'), images, overview, warnings };
 	writeFileSync(cache, JSON.stringify({ key, result }));
 	return result;
 }

@@ -10,8 +10,8 @@ import { Worker, isMainThread, workerData } from 'node:worker_threads';
 import ffmpegStatic from 'ffmpeg-static';
 import sharp from 'sharp';
 
-type V3 = [number, number, number];
-interface Box { lo: V3; hi: V3; color: V3; tile?: number }
+export type V3 = [number, number, number];
+export interface Box { lo: V3; hi: V3; color: V3; tile?: number }
 interface Door { wall: 'south' | 'north'; x: number; width: number }
 interface Truth { rooms: Record<string, [number, number, number, number]>; doors: Door[]; walk: [number, number][]; pillars: [number, number][] }
 
@@ -83,7 +83,7 @@ function boxes(name: string): Box[] {
 	return out;
 }
 
-interface Pose { x: number; y: number; heading: number; pitch: number }
+export interface Pose { x: number; y: number; heading: number; pitch: number }
 
 function walk(name: string, rate: number): Pose[] {
 	const poses: Pose[] = [];
@@ -114,11 +114,29 @@ export function render(scene: Box[], p: Pose, w: number, h: number, hfov: number
 	const r = Math.PI / 180, f = w / 2 / Math.tan((hfov / 2) * r);
 	const ch = Math.cos(p.heading * r), sh = Math.sin(p.heading * r), cp = Math.cos(p.pitch * r), sp = Math.sin(p.pitch * r);
 	const o: V3 = [p.x, p.y, 1.6];
-	for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-		const u = (i + 0.5 - w / 2) / f, v = (h / 2 - j - 0.5) / f;
-		const fwd = cp - v * sp, d: V3 = [ch * fwd + sh * u, sh * fwd - ch * u, sp + v * cp];
+	const ray = (i: number, j: number): V3 => {
+		const u = (i + 0.5 - w / 2) / f, v = (h / 2 - j - 0.5) / f, fwd = cp - v * sp;
+		return [ch * fwd + sh * u, sh * fwd - ch * u, sp + v * cp];
+	};
+	// Test only the boxes whose bounding sphere touches the cone around a tile of pixels, nearest first.
+	const balls = scene.map(b => {
+		const c = [0, 1, 2].map(k => (b.lo[k] + b.hi[k]) / 2 - o[k]), near = Math.hypot(...[0, 1, 2].map(k => Math.max(b.lo[k] - o[k], 0, o[k] - b.hi[k])));
+		return { b, c, near, d: Math.hypot(...c), r: Math.hypot(...[0, 1, 2].map(k => b.hi[k] - b.lo[k])) / 2 };
+	}).sort((a, b) => a.near - b.near);
+	const TILE = 16;
+	for (let tj = 0; tj < h; tj += TILE) for (let ti = 0; ti < w; ti += TILE) {
+		const axis3 = ray(ti + TILE / 2 - 0.5, tj + TILE / 2 - 0.5), len = Math.hypot(...axis3);
+		const half = TILE / f; // more than half the diagonal of the tile, in radians
+		const seen = balls.filter(({ c, d, r }) => d <= r || Math.acos(Math.max(-1, Math.min(1, (c[0] * axis3[0] + c[1] * axis3[1] + c[2] * axis3[2]) / d / len))) <= half + Math.asin(r / d));
+		for (let j = tj; j < Math.min(h, tj + TILE); j++) for (let i = ti; i < Math.min(w, ti + TILE); i++) shade(i, j, seen);
+	}
+	return out;
+
+	function shade(i: number, j: number, seen: typeof balls) {
+		const d = ray(i, j), size = Math.hypot(...d);
 		let best = Infinity, hit: Box | undefined, axis = 0;
-		for (const b of scene) {
+		for (const { b, near: closest } of seen) {
+			if (closest > best * size) break;
 			let near = 1e-3, far = best, a = -1;
 			for (let k = 0; k < 3; k++) {
 				const inv = 1 / d[k];
@@ -130,16 +148,15 @@ export function render(scene: Box[], p: Pose, w: number, h: number, hfov: number
 			}
 			if (near < far && a >= 0) { best = near; hit = b; axis = a; }
 		}
-		if (!hit) continue;
+		if (!hit) return;
 		const q = [0, 1, 2].map(k => o[k] + d[k] * best);
 		let light = [0.82, 0.95, d[2] > 0 ? 0.9 : 1][axis] * (1 / (1 + best * 0.025));
 		// Dark lines along box edges and between tiles, about 1 cm wide.
 		const [k1, k2] = [0, 1, 2].filter(k => k !== axis), line = 0.008 + best * 0.0012;
-		if (Math.min(q[k1] - hit.lo[k1], hit.hi[k1] - q[k1], q[k2] - hit.lo[k2], hit.hi[k2] - q[k2]) < line) light *= 0.6;
+		if (!hit.tile && Math.min(q[k1] - hit.lo[k1], hit.hi[k1] - q[k1], q[k2] - hit.lo[k2], hit.hi[k2] - q[k2]) < line) light *= 0.6;
 		if (hit.tile) for (const k of [0, 1]) { const m = ((q[k] % hit.tile) + hit.tile) % hit.tile; if (Math.min(m, hit.tile - m) < line) light *= 0.75; }
 		for (let k = 0; k < 3; k++) out[(j * w + i) * 3 + k] = Math.min(255, hit.color[k] * light);
 	}
-	return out;
 }
 
 async function renderFloor(dir: string, name: string) {
@@ -152,7 +169,7 @@ async function renderFloor(dir: string, name: string) {
 	console.log(`${name}: ${poses.length / rate} s of video`);
 }
 
-if (!isMainThread) await renderFloor(workerData.dir, workerData.name);
+if (!isMainThread && workerData.name) await renderFloor(workerData.dir, workerData.name);
 else if (import.meta.main) {
 	const dir = process.argv[2];
 	if (!dir) throw new Error('Usage: node test/synthetic.ts <folder>');

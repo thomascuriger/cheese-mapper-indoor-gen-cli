@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cutWall, drawFloor, drawTransition, layOut, placeLetters, trimToWalls } from '../src/draw.ts';
 import { parseLevel } from '../src/floors.ts';
-import { add, area, bounds, inPolygon, rect, rotate, subtract, type Pt } from '../src/geometry.ts';
-import { focalPixels } from '../src/media.ts';
+import { add, area, bounds, dist, inPolygon, rect, rotate, subtract, type Pt } from '../src/geometry.ts';
+import { focalPixels, sharpness } from '../src/media.ts';
 import { readSymbols, writeOmap } from '../src/omap.ts';
 import { checkPlan, type FloorPlan, type Transition } from '../src/plan.ts';
-import { linkFloors } from '../src/stairs.ts';
+import { linkFloors, renameShafts } from '../src/stairs.ts';
 import { readFileSync } from 'node:fs';
 
 const stairs = (over: Partial<Transition> = {}): Transition => ({
@@ -172,4 +172,27 @@ test('voids are pink, but never over stairs', () => {
 		assert.equal(covered([x, y]), inPolygon([x, y], hall) && !inPolygon([x, y], hole), `${x} ${y}`);
 	}
 	assert.deepEqual(subtract(hall, rect([20, 20], 1, 1, 0)), [hall]);
+});
+
+test('floors that were surveyed the other way round are turned back', () => {
+	const u = stairs({ shaft: 'S1', center: [20, 3], direction: 0 }), s = stairs({ shaft: 'S2', kind: 'straight_stairs', center: [4, 9], length: 4.6, width: 1.4, direction: 180 });
+	for (const turn of [0, 90, 180, 270]) for (const shafts of [[u], [s], [u, s]]) {
+		const move = (p: Pt): Pt => add(rotate(p, -turn), [7, -2]);
+		const upper = plan(shafts.map(t => ({ ...t, center: move(t.center), direction: t.direction - turn + (t === s ? 180 : 0), goesUp: false, goesDown: true })));
+		const { floors, warnings } = linkFloors([floor(1, plan(shafts)), floor(2, upper)]);
+		assert.deepEqual(warnings, []);
+		shafts.forEach((t, i) => assert.ok(dist(floors[1].plan.transitions[i].center, t.center) < 1e-6, `${turn}`));
+	}
+});
+
+test('shafts get building-wide ids, and never the same one twice on a floor', () => {
+	const floors = [floor(1, plan([stairs({ shaft: 'S1' }), stairs({ shaft: 'S2' })])), floor(2, plan([stairs({ shaft: 'S1' })]))];
+	const m = (level: number, shaft: string, building: string) => ({ level, shaft, building, reason: '' });
+	const ids = renameShafts(floors, [m(1, 'S1', 'S1'), m(1, 'S2', 'S1'), m(2, 'S1', 'S1')]).map(f => f.plan.transitions.map(t => t.shaft));
+	assert.deepEqual(ids, [['S1', 'S2-level1'], ['S1']]);
+});
+
+test('a blurred frame counts as less sharp', () => {
+	const edge = (soft: number) => Uint8Array.from({ length: 40 * 30 }, (_, i) => 255 * Math.min(1, Math.max(0, ((i % 40) - 20) / soft + 0.5)));
+	assert.ok(sharpness(edge(1), 40) > 2 * sharpness(edge(6), 40));
 });

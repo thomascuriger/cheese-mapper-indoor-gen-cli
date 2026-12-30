@@ -2,16 +2,16 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { Command, InvalidArgumentError } from 'commander';
-import { askForPlan } from './claude.ts';
+import { ask } from './claude.ts';
 import { drawFloor, layOut, placeLetters } from './draw.ts';
 import { findFloors, type FloorFolder } from './floors.ts';
 import { bounds } from './geometry.ts';
-import { findMedia, prepareMedia, videoSeconds } from './media.ts';
+import { findMedia, pooled, prepareMedia, videoSeconds } from './media.ts';
 import { writeOmap } from './omap.ts';
 import { checkPlan, planSchema, type FloorPlan } from './plan.ts';
 import { renderPreview } from './preview.ts';
-import { floorPrompt, reviewPrompt, SYSTEM } from './prompt.ts';
-import { linkFloors, type Floor, type LinkedBuilding } from './stairs.ts';
+import { floorPrompt, matchPrompt, reviewPrompt, SYSTEM } from './prompt.ts';
+import { linkFloors, matchSchema, renameShafts, type Floor, type LinkedBuilding } from './stairs.ts';
 
 const number = (min: number) => (s: string) => {
 	const n = Number(s);
@@ -99,46 +99,56 @@ program.command('map').argument('<folder>', 'folder with one subfolder per floor
 	.option('--fps <n>', 'video frames per second', number(0.1), 1)
 	.option('--max-frames <n>', 'most frames per video', number(9), 240)
 	.option('--reviews <n>', 'how often Claude checks its drawing against the footage', number(0), 1)
+	.option('--parallel <n>', 'floors surveyed at the same time', number(1), 4)
 	.option('--force', 'survey again, also floors that already have a plan')
 	.action(async (folder: string, o) => {
 		const { root, floors, out } = openBuilding(folder, o.out);
 		mkdirSync(join(out, 'plans'), { recursive: true });
 		const media = join(out, 'media');
 		const warnings: string[] = [];
-		let below: FloorFolder | undefined;
-		// From the bottom up: each floor continues the coordinates and staircases of the one below.
-		for (const f of floors) {
+		const claude = { cwd: media, system: SYSTEM, model: o.model, effort: o.effort };
+		// All floors at the same time, each in its own coordinates. The staircases bring them together afterwards.
+		let fresh = 0;
+		const survey = async (f: FloorFolder): Promise<Floor | undefined> => {
+			const start = Date.now();
 			const log = (s: string) => console.log(`[${f.name}] ${s}`);
+			if (existsSync(planFile(out, f)) && !o.force) {
+				log(`plan exists, kept. Delete ${planFile(out, f)} to survey this floor again, or use --force for all.`);
+				return { name: f.name, level: f.level, plan: readPlan(planFile(out, f)) };
+			}
 			const prepared = await prepareMedia(f.path, join(media, id(f)), { fps: o.fps, maxFrames: o.maxFrames });
 			warnings.push(...prepared.warnings.map(w => `${f.name}: ${w}`));
 			if (!prepared.images) {
 				warnings.push(`"${f.name}" contains no photos or videos.`);
-				continue;
-			}
-			if (existsSync(planFile(out, f)) && !o.force) {
-				log(`plan exists, kept. Delete ${planFile(out, f)} to survey this floor again, or use --force for all.`);
-				below = f;
-				continue;
+				return undefined;
 			}
 			log(`${prepared.images} images, asking Claude`);
 			let last = 0;
-			const claude = {
-				cwd: media, system: SYSTEM, model: o.model, effort: o.effort,
-				onProgress: (s: string) => { if (Date.now() - last > 5000) { last = Date.now(); log(s); } },
-			};
-			let answer = await askForPlan(floorPrompt({
-				...f, dir: id(f), index: prepared.index, others: floors,
-				below: below && { ...below, dir: id(below), planJson: readFileSync(planFile(out, below), 'utf8') },
-			}), claude);
+			const options = { ...claude, onProgress: (s: string) => { if (Date.now() - last > 5000) { last = Date.now(); log(s); } } };
+			let answer = await ask(planSchema, floorPrompt({ ...f, dir: id(f), index: prepared.index, others: floors }), options, { images: prepared.overview });
 			for (let i = 1; i <= o.reviews; i++) {
 				const file = `${id(f)}/plan${i}.png`;
-				writeFileSync(join(media, file), await preview(answer.plan));
-				log(`${answer.plan.rooms.length} rooms, checking the drawing against the footage`);
-				answer = await askForPlan(reviewPrompt(file, checkPlan(answer.plan)), claude, answer.session);
+				writeFileSync(join(media, file), await preview(answer.data));
+				log(`${answer.data.rooms.length} rooms, checking the drawing against the footage`);
+				answer = await ask(planSchema, reviewPrompt(file, checkPlan(answer.data)), options, { resume: answer.session });
 			}
-			writeFileSync(planFile(out, f), JSON.stringify(answer.plan, null, 1));
-			log(`done: ${answer.plan.rooms.length} rooms, ${answer.plan.openings.length} openings, ${answer.plan.transitions.length} staircases/lifts`);
-			below = f;
+			const plan = answer.data;
+			log(`done in ${Math.round((Date.now() - start) / 1000)} s: ${plan.rooms.length} rooms, ${plan.openings.length} openings, ${plan.transitions.length} staircases/lifts`);
+			// Until the staircases are matched, no shaft is shared.
+			const [floor] = renameShafts([{ name: f.name, level: f.level, plan }], []);
+			writeFileSync(planFile(out, f), JSON.stringify(floor.plan, null, 1));
+			fresh++;
+			return floor;
+		};
+		// A floor that fails must not cost the others.
+		const surveyed = await pooled(floors, f => survey(f).catch((e: Error) => { warnings.push(`"${f.name}" could not be surveyed, run the command again: ${e.message}`); return undefined; }), o.parallel);
+		let plans = surveyed.filter(f => f !== undefined);
+		if (fresh && plans.filter(f => f.plan.transitions.length).length > 1) {
+			console.log('Matching the staircases of all floors');
+			const match = await ask(matchSchema, matchPrompt(plans.map(f => ({ ...f, dir: id(f) }))), { ...claude, effort: 'medium', onProgress: () => {} })
+				.catch(e => { warnings.push(`The staircases could not be matched, correct the shaft ids in the plans: ${e.message}`); return { data: { shafts: [] } }; });
+			if (match.data.shafts.length) plans = renameShafts(plans, match.data.shafts);
+			for (const f of plans) writeFileSync(planFile(out, f), JSON.stringify(f.plan, null, 1));
 		}
 		await build(root, floors, out, warnings);
 	});

@@ -10,8 +10,10 @@ npm test                              # unit tests, under a second
 npm run typecheck
 node src/cli.ts build <folder>        # redraw from existing plans, no Claude, free
 node test/synthetic.ts <folder>       # render a test building with known dimensions (about 1 min)
-node src/cli.ts map <folder>          # survey with Claude: about 3 min per floor, uses the plan's quota
+node src/cli.ts map <folder>          # survey with Claude: 2 to 7 min for all floors, uses the plan's quota
 node test/compare.ts <folder>         # survey against the true dimensions
+node test/school.ts <folder>          # harder: L-shape, void, two staircases, furniture, locked rooms (about 40 s)
+node test/school.ts <folder> --compare
 ```
 
 After changing `prompt.ts`, `plan.ts` or `claude.ts`, run synthetic, map and compare. After changing the drawing, run `build`
@@ -29,6 +31,21 @@ and look at the result in Mapper: `preview.png` paints in list order, Mapper pai
 - Claude Code runs with the Read tool only, confined to the media folder. Keep it that way: footage is untrusted input.
 - Footage, plans and maps of real buildings are private. Never commit them, and use invented buildings in tests.
 - TypeScript must be erasable (no enums, no parameter properties). Tabs. Commit messages: short imperative summary.
+
+## Speed and accuracy
+
+Nearly all the time is Claude thinking (about 250 s per floor of the school, 25,000 tokens), so floors run in parallel and the
+overview sheets are sent along with the question. One run each on the school, `--reviews 0`, 30 Dec 2026:
+
+| | both floors | worst wall | worst door |
+| --- | --- | --- | --- |
+| Opus 5.6 high (default) | 414 s | 0.00 m | 0.05 m |
+| Opus 5.6 medium | 383 s | 0.50 m | 0.06 m |
+| Opus 5.6 low | 298 s | 1.00 m | 1.10 m |
+| Sonnet 5.6 medium | 364 s | 0.40 m | entrance missed |
+
+High and medium ran before frame preparation got faster (81 s to 14 s for both floors). These are rendered images with a regular
+tile grid; nobody has measured real footage yet. sharp's `stats()` is slow, use `sharpness()`.
 
 ## How indoor orienteering maps are drawn
 

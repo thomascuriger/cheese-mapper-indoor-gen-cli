@@ -1,19 +1,22 @@
 import { spawn } from 'node:child_process';
+import { basename } from 'node:path';
 import { createInterface } from 'node:readline';
-import { planJsonSchema, planSchema, type FloorPlan } from './plan.ts';
+import { readFileSync } from 'node:fs';
+import { z } from 'zod';
 
 export interface ClaudeOptions { cwd: string; system: string; model: string; effort: string; onProgress: (text: string) => void }
-export interface PlanAnswer { plan: FloorPlan; session: string; turns: number }
+export interface Answer<T> { data: T; session: string }
 
 /**
  * Asks Claude through the installed Claude Code, which brings its own login.
  * Claude can only read files below `cwd`: no commands, no network, no other tools.
  */
-export async function askForPlan(prompt: string, o: ClaudeOptions, resume?: string): Promise<PlanAnswer> {
-	const args = ['-p', '--output-format', 'stream-json', '--verbose', '--model', o.model, '--effort', o.effort,
+export async function ask<T>(schema: z.ZodType<T>, prompt: string, o: ClaudeOptions, more: { images?: string[]; resume?: string } = {}): Promise<Answer<T>> {
+	const { $schema, ...jsonSchema } = z.toJSONSchema(schema) as Record<string, unknown>;
+	const args = ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json', '--verbose', '--model', o.model, '--effort', o.effort,
 		'--tools', 'Read', '--allowedTools', 'Read', '--restricted', '--strict-mcp-config', '--disable-slash-commands',
-		'--system-prompt', o.system, '--json-schema', JSON.stringify(planJsonSchema())];
-	if (resume) args.push('--resume', resume);
+		'--system-prompt', o.system, '--json-schema', JSON.stringify(jsonSchema)];
+	if (more.resume) args.push('--resume', more.resume);
 	const child = spawn(process.env.CLAUDE_PATH ?? 'claude', args, { cwd: o.cwd, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
 	let stderr = '';
 	child.stderr.on('data', d => { stderr += d; });
@@ -24,7 +27,12 @@ export async function askForPlan(prompt: string, o: ClaudeOptions, resume?: stri
 	});
 	exit.catch(() => {}); // reported by the await below
 	child.stdin.on('error', () => {}); // a failed start is reported through the exit code
-	child.stdin.end(prompt);
+	// Images sent along save Claude a round of opening them.
+	const content = [{ type: 'text', text: prompt }, ...(more.images ?? []).flatMap(f => [
+		{ type: 'text', text: `${basename(f)}:` },
+		{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: readFileSync(f).toString('base64') } },
+	])];
+	child.stdin.end(JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n');
 
 	let result: any, images = 0;
 	for await (const line of createInterface({ input: child.stdout })) {
@@ -41,6 +49,6 @@ export async function askForPlan(prompt: string, o: ClaudeOptions, resume?: stri
 	const code = await exit;
 	if (!result) throw new Error(`Claude Code stopped without a result (exit code ${code}). ${stderr.trim()}`);
 	if (result.is_error || !result.structured_output)
-		throw new Error(`Claude did not deliver a plan (${result.subtype}): ${result.result ?? result.errors?.join('; ') ?? stderr.trim()}`);
-	return { plan: planSchema.parse(result.structured_output), session: result.session_id, turns: result.num_turns };
+		throw new Error(`Claude did not deliver a result (${result.subtype}): ${result.result ?? result.errors?.join('; ') ?? stderr.trim()}`);
+	return { data: schema.parse(result.structured_output), session: result.session_id };
 }
