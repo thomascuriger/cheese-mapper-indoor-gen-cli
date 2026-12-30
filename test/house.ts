@@ -1,6 +1,7 @@
 /**
- * An invented family house on a slope: basement with garage, ground floor with terrace, first floor, one staircase.
- *   node test/house.ts <folder>             render a walk through the three floors
+ * An invented family house on a slope: basement with garage, ground floor with terrace, first floor, set-back top floor
+ * ("Attika") with roof terrace, one staircase.
+ *   node test/house.ts <folder>             render a walk through the four floors
  *   node test/house.ts <folder> --compare   compare the survey with the true dimensions
  */
 import type { Pt } from '../src/geometry.ts';
@@ -10,6 +11,7 @@ import type { V3 } from './synthetic.ts';
 const W = 11, D = 9, STOREY = 2.8, CLEAR = 2.5;
 const S = { x0: 4.2, mid: 5.3, x1: 6.4, y: 5.6, end: D }; // U-stairs, entered from the south, going up on the left
 const TERRACE: Rect = [-3, 4.5, 0, 8.5];
+const TOP: Rect = [1.6, 3, 9.4, D]; // the set-back top floor
 
 const item = (kind: Item['kind'], at: Pt, size: Pt, face?: number): Item => ({ kind, at, size, face });
 const PLASTER: V3 = [232, 228, 218], BLUE: V3 = [160, 188, 205], GREEN: V3 = [196, 212, 182], RED: V3 = [208, 172, 155], GREY: V3 = [205, 205, 208];
@@ -81,22 +83,47 @@ const house: Building = {
 				{ at: [5.3, 1.8], look: true }, { at: [5.3, 4.5], stairs: 90 },
 			],
 		},
+		'2. stock (Attika)': {
+			size: '7.80 x 6.00',
+			rooms: { bedroom: [1.6, 4.6, 4.2, 9], bathroom: [1.6, 3, 4.2, 4.6], studio: [6.4, 3, 9.4, 9] },
+			closed: {}, outdoor: { roof: [0, 0, W, 3] },
+			doors: [{ at: [4.2, 5.1], width: 0.8 }, { at: [4.2, 3.8], width: 0.75 }, { at: [6.4, 4.3], width: 0.9 }, { at: [5.3, 3], width: 1 }, { at: [7.9, 3], width: 1.6 }],
+			windows: [{ at: [1.6, 7], width: 1.2 }, { at: [9.4, 6.2], width: 1.4 }],
+			walls: [
+				wall(TOP[0], TOP[1], TOP[2], TOP[1], PLASTER), wall(TOP[0], D, TOP[2], D, PLASTER), wall(TOP[0], TOP[1], TOP[0], D, PLASTER), wall(TOP[2], TOP[1], TOP[2], D, PLASTER),
+				wall(S.x0, TOP[1] + 2 * T, S.x0, D - 2 * T, RED), wall(S.x1, TOP[1] + 2 * T, S.x1, D - 2 * T, GREEN), across(4.6, TOP[0], S.x0, BLUE),
+			],
+			items: [
+				item('couch', [2.65, 7.9], [1.8, 2]), item('cupboard', [1.92, 5.7], [0.5, 1.6]),
+				item('toilet', [3.1, 3.42], [0.4, 0.6], 90), item('sink', [1.88, 4.3], [0.4, 0.5], 0), item('shower', [2.15, 3.55], [0.9, 0.9]),
+				item('table', [7.6, 8.6], [2.2, 0.62]), item('couch', [8.85, 7.1], [0.9, 2.2]), item('cupboard', [6.7, 6.4], [0.4, 1.6]), item('table', [8.75, 4.6], [0.9, 1.6]),
+				item('table', [9.6, 1.4], [1, 1.6]), item('plant', [0.6, 0.6], [0.5, 0.5]), item('plant', [10.4, 0.6], [0.5, 0.5]),
+			],
+			start: { heading: 90, stairs: true },
+			walk: [
+				{ at: [5.5, 4.5] }, { at: [5.3, 4], look: true }, { at: [5.2, 5] }, { at: [3.3, 5.15] }, { at: [3.2, 6.2], look: true }, { at: [3.3, 5.15] }, { at: [5.3, 4.9] }, { at: [5.3, 3.9] },
+				{ at: [3.75, 3.9], look: true }, { at: [5.3, 4] }, { at: [7.1, 4.3] }, { at: [7.6, 6.1], look: true }, { at: [7.7, 4] }, { at: [7.9, 1.8], look: true }, { at: [2.8, 1.6], look: true },
+				{ at: [5.3, 1.6] }, { at: [5.3, 4.5], stairs: 90 },
+			],
+		},
 	},
 	structure({ box, slab, railing }: Kit) {
 		const area: Rect = [-T, -T, W + T, D + T], shaft: Rect = [S.x0, S.y, S.x1, S.end];
 		const screed: V3 = [175, 175, 172], wood: V3 = [196, 164, 122], white: V3 = [238, 238, 235], lawn: V3 = [120, 165, 85], paving: V3 = [185, 180, 172];
 		slab(area, -0.3, 0, screed, []);
-		for (const k of [1, 2, 3]) {
-			const z = k * STOREY, holes = k < 3 ? [shaft] : [];
-			slab(area, z - 0.3, z - 0.15, white, holes);
-			slab(area, z - 0.15, z, wood, holes);
+		const top: Rect = [TOP[0] - T, TOP[1] - T, TOP[2] + T, TOP[3] + T];
+		for (const k of [1, 2, 3, 4]) {
+			const z = k * STOREY, holes = k < 4 ? [shaft] : [], inside = k < 3 ? area : top;
+			slab(k < 4 ? area : top, z - 0.3, z - 0.15, white, holes);
+			slab(inside, z - 0.15, z, wood, holes);
+			if (k === 4) break;
 			// The shaft walls go through the slabs.
 			for (const x of [S.x0, S.x1]) box(x - T, S.y, z - 0.3, x + T, S.end, z, PLASTER);
 			box(S.x0, D - T, z - 0.3, S.x1, D + T, z, PLASTER);
 		}
 
 		const rise = STOREY / 16, run = 0.27, landing = S.y + 8 * run;
-		for (const z of [0, STOREY]) {
+		for (const z of [0, STOREY, 2 * STOREY]) {
 			for (let i = 0; i < 8; i++) {
 				const c: V3 = i % 2 ? [165, 125, 85] : [182, 142, 100];
 				box(S.x0, S.y + i * run, z + i * rise - 0.12, S.mid - 0.04, S.y + (i + 1) * run, z + (i + 1) * rise, c);
@@ -104,18 +131,27 @@ const house: Building = {
 			}
 			box(S.x0, landing, z + STOREY / 2 - 0.2, S.x1, S.end, z + STOREY / 2, [165, 125, 85]);
 		}
-		box(S.mid - 0.04, S.y, 0, S.mid + 0.04, landing, 2 * STOREY + 0.9, [245, 245, 245]);
-		railing([S.x0, S.y], [S.mid, S.y], 2 * STOREY);
+		box(S.mid - 0.04, S.y, 0, S.mid + 0.04, landing, 3 * STOREY + 0.9, [245, 245, 245]);
+		railing([S.x0, S.y], [S.mid, S.y], 3 * STOREY);
 
-		// The slope: the garden is one storey above the drive to the garage.
+		// The roof around the top floor: terrace in the south, gravel behind railings at the sides.
+		const roof = 3 * STOREY, gravel: V3 = [150, 148, 145];
+		box(-T, -T, roof - 0.15, W + T, top[1], roof - 0.01, paving, 0.5);
+		box(-T, top[1], roof - 0.15, top[0], D + T, roof - 0.05, gravel);
+		box(top[2], top[1], roof - 0.15, W + T, D + T, roof - 0.05, gravel);
+		railing([0, 0], [W, 0], roof); railing([0, 0], [0, TOP[1]], roof); railing([W, 0], [W, TOP[1]], roof);
+		railing([0, TOP[1]], [TOP[0], TOP[1]], roof); railing([TOP[2], TOP[1]], [W, TOP[1]], roof);
+
+		// The slope: the garden is one storey above the short drive to the garage and the road.
 		const g = STOREY - 0.05, far = 14;
 		slab([-far, -far, -T, D + far], 0, g, lawn, []);
 		slab([W + T, -far, W + far, D + far], 0, g, lawn, []);
 		slab([-T, D + T, W + T, D + far], 0, g, lawn, []);
 		slab([4.4, -far, W + T, -T], 0, g, lawn, []);
-		slab([-T, -far, 4.4, -T], -0.3, 0, paving, []);
+		slab([-T, -4, 4.4, -T], -0.3, 0, paving, []);
+		box(-T, -far, -0.3, 4.4, -4, -0.03, [80, 80, 84]);
 		box(TERRACE[0], TERRACE[1], g, -T, TERRACE[3], STOREY - 0.01, paving, 0.5);
-		box(4.7, -5, g, 5.9, -T, STOREY - 0.01, paving, 0.5);
+		box(4.7, -4, g, 5.9, -T, STOREY - 0.01, paving, 0.5);
 		const sky: V3 = [175, 210, 240], a = -far, bx = W + far, by = D + far;
 		box(a - 1, a, -1, a, by, 20, sky); box(bx, a, -1, bx + 1, by, 20, sky); box(a, a - 1, -1, bx, a, 20, sky); box(a, by, -1, bx, by + 1, 20, sky); box(a, a, 20, bx, by, 21, sky);
 	},

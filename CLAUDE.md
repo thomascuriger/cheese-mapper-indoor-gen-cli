@@ -14,7 +14,7 @@ node src/cli.ts map <folder>          # survey with Claude: 2 to 7 min for all f
 node test/compare.ts <folder>         # survey against the true dimensions
 node test/school.ts <folder>          # harder: L-shape, void, two staircases, furniture, locked rooms (about 40 s)
 node test/school.ts <folder> --compare
-node test/house.ts <folder>           # family house: three floors, garage, terrace, windows; also with --compare
+node test/house.ts <folder>           # family house: four floors, garage, terraces, windows; also with --compare
 node src/cli.ts build sample/house    # samples with finished plans, no Claude needed (also sample/school)
 node sample/course.ts                 # example course on sample/school, written to its _karte folder
 ```
@@ -47,7 +47,8 @@ overview sheets are sent along with the question. One run each on the school, `-
 | Opus 5.6 low | 298 s | 1.00 m | 1.10 m |
 | Sonnet 5.6 medium | 364 s | 0.40 m | entrance missed |
 
-The family house (three small floors, high, with the default review) took 308 s: worst wall 0.12 m, worst door 0.07 m.
+The family house (four small floors, high, with the default review) takes about 340 s: worst wall 0.23 to 0.40 m, worst door 0.19 to 0.33 m, depending on the run.
+The prompt leaves out lawns, roads and vehicles: without that Claude drew the whole garden, and a parked car as a cupboard.
 
 High and medium ran before frame preparation got faster (81 s to 14 s for both floors). These are rendered images with a regular
 tile grid; nobody has measured real footage yet. sharp's `stats()` is slow, use `sharpness()`.

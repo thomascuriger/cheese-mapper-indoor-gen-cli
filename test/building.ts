@@ -17,6 +17,8 @@ export type Rect = [number, number, number, number]; // x0, y0, x1, y1
 /** `face`: direction from the wall into the room, for toilets and sinks. */
 export interface Item { kind: FloorPlan['objects'][number]['kind'] | 'car'; at: Pt; size: Pt; face?: number }
 export interface Floor {
+	/** If it differs from the building */
+	size?: string;
 	rooms: Record<string, Rect>;
 	closed: Record<string, Rect>;
 	/** Usable terraces outside the walls */
@@ -179,7 +181,7 @@ function compare(b: Building, dir: string) {
 	Object.entries(FLOORS).forEach(([name, f], level) => {
 		const plan = plans[level];
 		const all = { ...outline(plan), minX: origin.minX, minY: origin.minY }, at = (p: Pt): Pt => [p[0] + all.minX, p[1] + all.minY];
-		console.log(`\n${name}: ${(all.maxX - all.minX).toFixed(2)} x ${(all.maxY - all.minY).toFixed(2)} m (true ${b.size})`);
+		console.log(`\n${name}: ${(all.maxX - all.minX).toFixed(2)} x ${(all.maxY - all.minY).toFixed(2)} m (true ${f.size ?? b.size})`);
 		for (const [room, r] of Object.entries({ ...f.rooms, ...f.closed, ...f.outdoor })) {
 			const off = Math.min(...plan.rooms.map(p => { const b = bounds(p.polygon), [x0, y0] = at([r[0], r[1]]), [x1, y1] = at([r[2], r[3]]); return Math.max(Math.abs(b.minX - x0), Math.abs(b.minY - y0), Math.abs(b.maxX - x1), Math.abs(b.maxY - y1)); }));
 			if (!(room in f.closed)) worst.room = Math.max(worst.room, off);

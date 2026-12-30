@@ -90,7 +90,7 @@ node test/school.ts <folder>        # a harder building; add --compare after "ma
 Two invented buildings, ready to use: rendered videos of every floor, and the plans Claude made of them.
 
 - `sample/school`: two floors, L-shaped, two staircases, a void, toilets, locked rooms
-- `sample/house`: a family house on a slope with basement and garage, ground floor with terrace, first floor, one staircase
+- `sample/house`: a family house on a slope with basement and garage, ground floor with terrace, first floor, set-back top floor with roof terrace, one staircase
 
 Draw the maps and compare them with the true dimensions, without Claude:
 

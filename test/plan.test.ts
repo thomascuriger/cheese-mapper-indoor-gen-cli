@@ -24,7 +24,7 @@ const close = (a: Pt, b: Pt) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) <
 
 test('folder names give the level', () => {
 	const cases: [string, number | 'top' | null][] = [['1. stock', 1], ['2.Stock', 2], ['EG', 0], ['1. OG', 1], ['UG', -1], ['2. UG', -2],
-		['Erdgeschoss', 0], ['floor 3', 3], ['level -1', -1], ['4', 4], ['3', 3], ['Dachstock', 'top'], ['1_stock', 1], ['Treppenhaus', null], ['Ferien 2024', null]];
+		['Erdgeschoss', 0], ['floor 3', 3], ['level -1', -1], ['4', 4], ['3', 3], ['Dachstock', 'top'], ['Attika', 'top'], ['2. stock (Attika)', 2], ['1_stock', 1], ['Treppenhaus', null], ['Ferien 2024', null]];
 	for (const [name, level] of cases) assert.equal(parseLevel(name), level, name);
 });
 
@@ -198,7 +198,7 @@ test('a blurred frame counts as less sharp', () => {
 });
 
 test('the samples are linked without contradictions', () => {
-	for (const [name, levels, letters] of [['school', [1, 2], ['A', 'B']], ['house', [-1, 0, 1], ['A']]] as const) {
+	for (const [name, levels, letters] of [['school', [1, 2], ['A', 'B']], ['house', [-1, 0, 1, 2], ['A']]] as const) {
 		const floors = levels.map(level => floor(level, planSchema.parse(JSON.parse(readFileSync(new URL(`../sample/${name}/_karte/plans/level${level}.json`, import.meta.url), 'utf8')))));
 		for (const f of floors) assert.deepEqual(checkPlan(f.plan), []);
 		const building = linkFloors(floors);

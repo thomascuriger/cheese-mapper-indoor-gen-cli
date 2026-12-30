@@ -5,7 +5,7 @@ export interface FloorFolder { name: string; path: string; level: number }
 
 /**
  * Reads the level from a folder name: "1. stock" = 1, "EG" = 0, "2. UG" = -2, "floor 3" = 3.
- * "top" means an attic, whose level depends on the other folders. null: not a floor.
+ * "top" means an attic or "Attika", whose level depends on the other folders. null: not a floor.
  */
 export function parseLevel(folder: string): number | 'top' | null {
 	const s = folder.normalize('NFC').toLowerCase().replace(/[_]/g, ' ').trim();
@@ -13,6 +13,7 @@ export function parseLevel(folder: string): number | 'top' | null {
 	const num = n ? Number(n[0]) : null;
 	if (/\b(ug|untergeschoss|keller|basement)\b/.test(s)) return -Math.abs(num ?? 1);
 	if (/\b(eg|erdgeschoss|parterre|ground)\b/.test(s)) return 0;
+	if (/\battika\b/.test(s)) return num ?? 'top';
 	if (/\b(dg|dachgeschoss|dachstock|estrich|attic)\b/.test(s)) return 'top';
 	if (num === null) return null;
 	if (/^-?\d+\.?$/.test(s) || /\b(stock|stockwerk|og|obergeschoss|etage|geschoss|floor|level|ebene)\b/.test(s)) return num;

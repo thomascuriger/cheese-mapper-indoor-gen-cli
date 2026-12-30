@@ -1,64 +1,64 @@
 {
  "measurements": [
   {
-   "what": "Floor and ceiling tile grid",
+   "what": "Floor tile (and ceiling grid) module",
    "metres": 0.5,
-   "basis": "Focal length about 680 px and pitch about 8 deg from vanishing points (V1_051). With a camera height of 1.60 m the grid comes out at 0.495 m, so 0.50 m was used for counting.",
-   "confidence": "medium"
-  },
-  {
-   "what": "Door leaf clear width",
-   "metres": 0.87,
-   "basis": "Garage door jambs measured on the floor in V1_022, V1_032 and V1_049. Fits a standard door of 0.80 to 0.90 m and confirms the tile size.",
+   "basis": "V1_053: the framed doors measure 1.8 to 1.85 tiles wide and the red leaf about 4 tiles high, which gives 0.90 m and 2.0 m with 0.50 m tiles. Checked against stairs: 2 x 8 risers of about 0.17 m = 2.7 m storey height",
    "confidence": "high"
   },
   {
-   "what": "Ceiling height",
-   "metres": 2.5,
-   "basis": "Ceiling and floor edge of the end wall in V1_051 and V1_022",
-   "confidence": "medium"
-  },
-  {
    "what": "Garage inside width",
-   "metres": 4.03,
-   "basis": "North wall in V1_049 and V1_050, 8 tiles",
+   "metres": 4.05,
+   "basis": "8.1 ceiling tiles along the north wall in V1_049 and V1_050",
    "confidence": "high"
   },
   {
    "what": "Garage inside length",
-   "metres": 8.88,
-   "basis": "North wall to door 4.19 m (V1_049), door 0.87 m, door to south wall 3.80 m (V1_022, V1_032). Agrees with the tile grid phase.",
-   "confidence": "high"
+   "metres": 9,
+   "basis": "Tile rows: door edge to north wall 8.4 tiles (V1_049), door 1.8 tiles, door edge to south wall 8.0 tiles (V1_022)",
+   "confidence": "medium"
   },
   {
-   "what": "Hall and storage inside width",
+   "what": "Hall and stairwell inside width",
    "metres": 2.05,
-   "basis": "V1_081 and V1_065",
+   "basis": "4.1 floor tiles in V1_001, same width in the storage room V1_065",
    "confidence": "high"
   },
   {
-   "what": "Hall length including stairs",
-   "metres": 5.9,
-   "basis": "Stair foot 3.37 m from the north wall (V1_080, V1_081) plus the east wall doors in V1_053",
+   "what": "Hall and stairwell inside length, stair end wall to south wall",
+   "metres": 5.88,
+   "basis": "Tile rows in V1_001 and V1_053, 11.8 tiles",
+   "confidence": "high"
+  },
+  {
+   "what": "Stair foot to stairwell end wall",
+   "metres": 3.33,
+   "basis": "6.7 tile rows in V1_001",
+   "confidence": "high"
+  },
+  {
+   "what": "East room, north-south",
+   "metres": 4.37,
+   "basis": "8.7 ceiling tiles along the east wall in V1_085",
+   "confidence": "high"
+  },
+  {
+   "what": "East room, east-west",
+   "metres": 4.35,
+   "basis": "Tile rows seen through the door in V1_053; second check in V1_095 and V1_096 gives 4.35 to 4.42 m",
    "confidence": "medium"
   },
   {
-   "what": "Laundry room inside size north-south",
-   "metres": 4.38,
-   "basis": "East wall in V1_085, tile count on the west wall in V1_090",
-   "confidence": "high"
-  },
-  {
-   "what": "Laundry room inside size east-west",
-   "metres": 4.48,
-   "basis": "Corrected from 4.35 m: tile grid offsets at the west wall (V1_089) and east wall (V1_095) plus 8 tiles. Agrees with the bench: 1.59 m to the west wall, 2.30 m long, 0.58 m to the east wall.",
-   "confidence": "high"
-  },
-  {
-   "what": "Interior wall thickness",
-   "metres": 0.17,
-   "basis": "Door linings in V1_022 and V1_081",
+   "what": "Storage room length",
+   "metres": 2.97,
+   "basis": "Tile rows behind the door in V1_065, agrees with the garage south wall to about 0.15 m",
    "confidence": "medium"
+  },
+  {
+   "what": "Garage gate, frame outside width",
+   "metres": 2.6,
+   "basis": "Share of the 4.05 m south wall in V1_022",
+   "confidence": "high"
   }
  ],
  "rooms": [
@@ -66,145 +66,145 @@
    "name": "Garage",
    "polygon": [
     [
-     0,
-     0
+     0.15,
+     0.15
     ],
     [
-     4.2,
-     0
+     4.43,
+     0.15
     ],
     [
-     4.2,
-     9.05
+     4.43,
+     9.45
     ],
     [
-     0,
-     9.05
+     0.15,
+     9.45
     ]
    ],
    "access": "runnable",
-   "evidence": "V1_014-V1_022, V1_031-V1_051",
+   "evidence": "V1_015 to V1_051",
    "confidence": "high"
   },
   {
-   "name": "Hall with stairs",
+   "name": "Hall and stairs",
    "polygon": [
     [
-     4.2,
-     2.98
+     4.43,
+     3.35
     ],
     [
-     6.4,
-     2.98
+     6.63,
+     3.35
     ],
     [
-     6.4,
-     9.05
+     6.63,
+     9.45
     ],
     [
-     4.2,
-     9.05
+     4.43,
+     9.45
     ]
    ],
    "access": "runnable",
-   "evidence": "V1_001-V1_013, V1_052-V1_064, V1_080-V1_084",
+   "evidence": "V1_001 to V1_013, V1_053 to V1_064, V1_080 to V1_084, V1_103 to V1_110",
    "confidence": "high"
   },
   {
-   "name": "Storage",
+   "name": "Storage room",
    "polygon": [
     [
-     4.2,
-     0
+     4.43,
+     0.15
     ],
     [
-     6.4,
-     0
+     6.63,
+     0.15
     ],
     [
-     6.4,
-     2.98
+     6.63,
+     3.35
     ],
     [
-     4.2,
-     2.98
+     4.43,
+     3.35
     ]
    ],
    "access": "runnable",
-   "evidence": "V1_007, V1_065-V1_079",
+   "evidence": "V1_007, V1_008, V1_065 to V1_079",
    "confidence": "high"
   },
   {
-   "name": "Laundry / workshop",
+   "name": "East room (sink and worktop)",
    "polygon": [
     [
-     6.4,
-     4.5
+     6.63,
+     4.85
     ],
     [
-     11.04,
-     4.5
+     11.2,
+     4.85
     ],
     [
-     11.04,
-     9.05
+     11.2,
+     9.45
     ],
     [
-     6.4,
-     9.05
+     6.63,
+     9.45
     ]
    ],
    "access": "runnable",
-   "evidence": "V1_085-V1_101",
+   "evidence": "V1_010, V1_053, V1_085 to V1_101",
    "confidence": "high"
   },
   {
-   "name": "Room behind red door",
+   "name": "Closed room behind the red door",
    "polygon": [
     [
-     6.4,
-     0
+     6.63,
+     0.15
     ],
     [
-     11.04,
-     0
+     11.2,
+     0.15
     ],
     [
-     11.04,
-     4.5
+     11.2,
+     4.85
     ],
     [
-     6.4,
-     4.5
+     6.63,
+     4.85
     ]
    ],
    "access": "closed",
-   "evidence": "Closed red door in V1_009, V1_010, V1_053, V1_063; not filmed inside, extent to the south and east is assumed from the building outline",
+   "evidence": "Only the shut red door in the hall was seen (V1_009, V1_053, V1_063). The extent is assumed from the neighbouring rooms and the south wall",
    "confidence": "low"
   },
   {
-   "name": "Driveway",
+   "name": "Garage drive",
    "polygon": [
     [
-     0,
-     -13.6
+     0.1,
+     -4
     ],
     [
-     4.2,
-     -13.6
+     4.43,
+     -4
     ],
     [
-     4.2,
-     0
+     4.43,
+     0.15
     ],
     [
-     0,
-     0
+     0.1,
+     0.15
     ]
    ],
    "access": "outdoor",
-   "evidence": "Seen through the garage gate in V1_022, V1_034, V1_045; not walked, east edge not visible",
-   "confidence": "low"
+   "evidence": "V1_034, V1_043, V1_045: paved area in front of the gate, about 4 m deep, then dark road surface. The east edge is not visible",
+   "confidence": "medium"
   }
  ],
  "lines": [
@@ -212,20 +212,20 @@
    "kind": "outer_wall",
    "points": [
     [
-     0,
-     0
+     0.15,
+     0.15
     ],
     [
-     11.04,
-     0
+     11.2,
+     0.15
     ],
     [
-     11.04,
-     9.05
+     11.2,
+     9.45
     ],
     [
-     0,
-     9.05
+     0.15,
+     9.45
     ]
    ],
    "closed": true
@@ -234,12 +234,12 @@
    "kind": "inner_wall",
    "points": [
     [
-     4.2,
-     0
+     4.43,
+     0.15
     ],
     [
-     4.2,
-     9.05
+     4.43,
+     9.45
     ]
    ],
    "closed": false
@@ -248,12 +248,12 @@
    "kind": "inner_wall",
    "points": [
     [
-     6.4,
-     0
+     6.63,
+     0.15
     ],
     [
-     6.4,
-     9.05
+     6.63,
+     9.45
     ]
    ],
    "closed": false
@@ -262,12 +262,12 @@
    "kind": "inner_wall",
    "points": [
     [
-     4.2,
-     2.98
+     4.43,
+     3.35
     ],
     [
-     6.4,
-     2.98
+     6.63,
+     3.35
     ]
    ],
    "closed": false
@@ -276,12 +276,12 @@
    "kind": "inner_wall",
    "points": [
     [
-     6.4,
-     4.5
+     6.63,
+     4.85
     ],
     [
-     11.04,
-     4.5
+     11.2,
+     4.85
     ]
    ],
    "closed": false
@@ -290,12 +290,12 @@
    "kind": "uncrossable_railing",
    "points": [
     [
-     0,
+     0.1,
      0
     ],
     [
-     0,
-     -13.6
+     0.1,
+     -4
     ]
    ],
    "closed": false
@@ -304,103 +304,73 @@
  "openings": [
   {
    "at": [
-    4.2,
-    4.34
+    2.33,
+    0.15
    ],
-   "width": 0.87,
+   "width": 2.5,
    "kind": "open"
   },
   {
    "at": [
-    6.4,
-    5.02
+    4.43,
+    4.66
    ],
-   "width": 0.85,
+   "width": 0.8,
    "kind": "open"
   },
   {
    "at": [
-    5.3,
-    2.98
+    6.63,
+    5.4
    ],
-   "width": 0.87,
+   "width": 0.8,
    "kind": "open"
   },
   {
    "at": [
-    2.09,
-    0
+    5.53,
+    3.35
    ],
-   "width": 2.6,
+   "width": 0.8,
    "kind": "open"
   }
  ],
  "objects": [
   {
-   "kind": "other",
-   "center": [
-    1.85,
-    3.02
-   ],
-   "length": 4.16,
-   "width": 1.78,
-   "direction": 90
-  },
-  {
-   "kind": "table",
-   "center": [
-    0.46,
-    6.99
-   ],
-   "length": 2,
-   "width": 0.75,
-   "direction": 90
-  },
-  {
    "kind": "cupboard",
    "center": [
-    2.41,
-    8.73
+    2.63,
+    9.05
    ],
    "length": 3,
-   "width": 0.45,
+   "width": 0.5,
    "direction": 0
   },
   {
-   "kind": "cupboard",
+   "kind": "table",
    "center": [
-    4.5,
-    1.29
+    0.65,
+    7.35
    ],
-   "length": 2.15,
-   "width": 0.43,
-   "direction": 90
-  },
-  {
-   "kind": "cupboard",
-   "center": [
-    6.1,
-    1.29
-   ],
-   "length": 2.15,
-   "width": 0.43,
+   "length": 2,
+   "width": 0.7,
    "direction": 90
   },
   {
    "kind": "table",
    "center": [
-    9.23,
-    8.61
+    9.4,
+    8.97
    ],
-   "length": 2.3,
-   "width": 0.7,
+   "length": 2.2,
+   "width": 0.65,
    "direction": 0
   },
   {
    "kind": "cupboard",
    "center": [
-    10.66,
-    6.03
+    10.75,
+    6.37
    ],
    "length": 1.8,
    "width": 0.6,
@@ -409,12 +379,32 @@
   {
    "kind": "sink",
    "center": [
-    6.71,
-    7.67
+    6.93,
+    7.99
    ],
    "length": 0.45,
    "width": 0.6,
    "direction": 0
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    4.72,
+    1.77
+   ],
+   "length": 2.66,
+   "width": 0.43,
+   "direction": 90
+  },
+  {
+   "kind": "cupboard",
+   "center": [
+    6.33,
+    1.77
+   ],
+   "length": 2.66,
+   "width": 0.43,
+   "direction": 90
   }
  ],
  "shapes": [],
@@ -424,27 +414,27 @@
    "shaft": "S1",
    "kind": "u_stairs",
    "center": [
-    5.3,
-    7.28
+    5.53,
+    7.63
    ],
-   "length": 3.37,
+   "length": 3.33,
    "width": 2.05,
    "direction": 90,
    "goesUp": true,
    "goesDown": false,
    "upSide": "left",
-   "looks": "Light brown wooden steps, about 8 risers per flight, turning right (clockwise) going up, with a white panel between the flights. Grey side walls, cream end wall at the half landing, light blue wall above on the left at EG level. The next flight up to the 1st floor is visible above. At the foot there are doors on the left (garage) and right (laundry).",
-   "evidence": "V1_001-V1_003, V1_012, V1_080-V1_082, V1_107-V1_110",
+   "looks": "Wooden U-stairs. The flight up starts on the left, about 8 risers to a half landing at the end wall, then turns right and comes back. White narrow divider between the flights, grey side walls, cream end wall. The tiled floor continues under the upper flight. A blue surface shows high up on the left side. On this floor the garage door is on the left and the east room door on the right of the foot of the stairs.",
+   "evidence": "V1_001 to V1_003, V1_080 to V1_082, V1_106 to V1_110",
    "confidence": "high"
   }
  ],
  "questions": [
-  "The room behind the closed red door (east side of the hall, south of the laundry) was not filmed. Is it locked, how big is it, and does it have another exit?",
-  "A red car (about 4.2 x 1.8 m) stands in the southern half of the garage. The drawing only shows a small x at its centre, although it leaves just 1.4 m to run past on the east side and about 0.9 m on the west side. Will it be there on the day of the competition? If yes, draw it at full size; if not, remove it.",
-  "Is the garage gate open during the competition, and may runners use the driveway? It was only seen from inside; its east edge and the way around the building are unknown.",
-  "The green fence or hedge along the west side of the driveway is drawn as an uncrossable railing. Please check what it is and where it ends.",
-  "The floor under the upper stair flight (right-hand side) is open up to the end wall. Can runners go in there, and should it be mapped as a dead end?",
-  "The scale rests on 0.50 m floor tiles and an assumed camera height of 1.60 m. Please measure one length, for example the garage width (about 4.03 m inside).",
-  "Are the outside walls on the west, north and east really the outer walls of the cellar? No windows were seen."
+  "The room behind the red door on the east side of the hall (door centre about x 6.63, y 4.16) was not filmed and the door was shut. Is it locked, and does the room really reach the south and east outside walls? Its size, and with it the south-east corner of the building, is assumed.",
+  "A red car stands in the garage along the west side, between the gate and the workbench. It is not drawn. Will it be moved for the event? The remaining passage on the east side should be checked.",
+  "Is the garage gate (2.5 m) open during the event and may runners go out to the drive?",
+  "Where does the paved drive end on the east side? It is only visible as far as the gate opening. A tall green hedge or fence runs along its west side and is drawn as uncrossable.",
+  "The space under the upper stair flight (east half of the stairwell) is open floor and a dead end. Can runners enter it, and how low is it?",
+  "The blue-grey boxes in the storage room, in the garage and in the east room are drawn as tall cupboards. Are they fixed, or movable shelves?",
+  "Outside wall thickness (0.30 m) is assumed. Please measure the overall length and width of the building."
  ]
 }
