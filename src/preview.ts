@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import type { MapObject } from './draw.ts';
 import { bounds, rad } from './geometry.ts';
+import { pointSymbol } from './omap.ts';
 
 /** Fill, stroke and stroke width in metres. An approximation of ISInOM, for checking the plan only. */
 const STYLE: Record<string, [string, string, number]> = {
@@ -10,11 +11,6 @@ const STYLE: Record<string, [string, string, number]> = {
 	'1204': ['none', '#8c00ff', 0.2], '1205': ['#f6dcc4', '#d06d0b', 0.1], '1206': ['#ff1a1a', 'none', 0], '1207': ['#4da6ff', 'none', 0], '1214': ['#c21414', 'none', 0], '1215': ['#297acc', 'none', 0],
 	'1219': ['#ff8c8c', 'none', 0], '1220': ['#a6d1ff', 'none', 0], '1207.100': ['none', '#fff', 0.25], '1217': ['#ffd900', '#000', 0.05],
 	'1401.100': ['#ccffbf', '#000', 0.06], '1402.1': ['#ccc', '#000', 0.06], '1403.1': ['#41d08d', '#000', 0.06], '1784': ['none', '#4da6ff', 0.8],
-};
-const LABEL: Record<string, string> = {
-	'1401.110': '○', '1401.111': '◯',
-	'1107': '●', '1108': '●', '1109': '■', '418': '♣', '417': '♣', '526': '▲', '1302': 'WC', '1303': 'Sh', '1304': 'Si', '1305': 'W', '530': 'o', '531': 'x',
-	'1208': '@up', '1209': '@down', '1210': '@up/down',
 };
 
 export async function renderPreview(objects: MapObject[], names: { at: [number, number]; text: string }[] = [], grid = true): Promise<Buffer> {
@@ -34,7 +30,12 @@ export async function renderPreview(objects: MapObject[], names: { at: [number, 
 	}
 	for (const o of objects) {
 		if (o.text !== undefined) body.push(text(o.pts[0], o.text, 22, '#000', true));
-		else if (LABEL[o.code]) body.push(text(o.pts[0], LABEL[o.code], 14, '#070', true));
+		else if (pointSymbol(o.code)) {
+			const { rotatable, shapes } = pointSymbol(o.code)!;
+			const turn = rotatable ? rad(o.rotation ?? 0) : 0, [cx, cy] = o.pts[0];
+			const place = ([px, py]: [number, number]) => `${x(cx + px * Math.cos(turn) - py * Math.sin(turn))} ${y(cy + px * Math.sin(turn) + py * Math.cos(turn))}`;
+			for (const s of shapes) body.push(`<path d="${s.paths.map(p => `M${p.map(place).join('L')}${s.fill ? 'Z' : ''}`).join('')}" fill="${s.fill ?? 'none'}" fill-rule="evenodd" stroke="${s.stroke ?? 'none'}" stroke-width="${(s.width * k).toFixed(2)}"/>`);
+		}
 		else {
 			const [fill, stroke, width] = STYLE[o.code] ?? ['none', '#f0f', 0.2];
 			body.push(`<path d="M${o.pts.map(p => `${x(p[0])} ${y(p[1])}`).join('L')}${o.closed ? 'Z' : ''}" fill="${fill}" fill-opacity="0.85" stroke="${stroke}" stroke-width="${width * k}"/>`);
