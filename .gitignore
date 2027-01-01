@@ -3,3 +3,4 @@ node_modules/
 **/_karte/*
 !/sample/*/_karte/plans/
 *.log
+.DS_Store
